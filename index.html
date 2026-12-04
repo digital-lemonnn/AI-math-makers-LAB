@@ -1,0 +1,3553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>분수 막대 통분 탐구 — 초등학교 5학년 수학</title>
+  <meta name="description" content="초등학교 5학년 약분과 통분, 분수의 덧셈과 뺄셈을 막대 그림(SVG)으로 탐구하는 수업용 웹앱" />
+  <meta property="og:title" content="분수 막대 통분 탐구 — 초등학교 5학년 수학" />
+  <meta property="og:description" content="분모가 다른 두 분수를 같은 크기 조각으로 다시 잘라(통분) 더하고 빼는 과정을 막대 그림으로 탐구합니다." />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-hairline: #CBD5E1;
+      --border-light: #E2E8F0;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-blue: #0284C7;
+      --accent-blue-dark: #0369A1;
+      --accent-blue-soft: #E0F2FE;
+      --accent-amber: #D97706;
+      --accent-amber-soft: #FEF3C7;
+      --accent-green: #059669;
+      --accent-green-soft: #D1FAE5;
+      --accent-red: #DC2626;
+      --accent-red-soft: #FEE2E2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 상단 헤더 (3-Zone Top Bar) */
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      padding: 10px 18px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent-blue-dark);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    /* 공용 버튼 */
+    button {
+      font-family: inherit;
+      font-size: 18px;
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-blue-dark);
+      border-color: var(--accent-blue-dark);
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      border-color: var(--border-hairline);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #E2E8F0;
+    }
+
+    .btn-success {
+      background: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #FFFFFF;
+    }
+
+    .btn-choice {
+      min-height: 58px;
+      min-width: 96px;
+      padding: 12px 24px;
+      font-size: 22px;
+      font-weight: 800;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-hairline);
+      color: var(--text-primary);
+    }
+
+    .btn-choice:hover:not(:disabled) {
+      border-color: var(--accent-blue);
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue-dark);
+    }
+
+    .btn-choice.selected-valid {
+      border-color: var(--accent-green);
+      background: var(--accent-green-soft);
+      color: #065F46;
+    }
+
+    .btn-choice.selected-invalid {
+      border-color: var(--accent-red);
+      background: var(--accent-red-soft);
+      color: #991B1B;
+    }
+
+    /* 메인 컨테이너 */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* 문제 선택 & 단계 바 */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .problem-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .problem-list-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prob-select-btn {
+      min-height: 48px;
+      padding: 8px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .prob-select-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #FFFFFF;
+    }
+
+    /* 6단계 진행 표시 */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .step-item {
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .step-item.current {
+      background: var(--accent-blue-soft);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue-dark);
+    }
+
+    .step-item.done {
+      background: var(--accent-green-soft);
+      border-color: #6EE7B7;
+      color: #065F46;
+    }
+
+    .step-item:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 2단 워크스페이스 (태블릿 가로/데스크톱) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stage-panel,
+    .control-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-heading {
+      margin: 0 0 16px 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .problem-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .svg-stage-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-stage-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 분수 입력 위젯 */
+    .fraction-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .fraction-input-box {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .frac-num-input {
+      width: 92px;
+      min-height: 52px;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 2px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-variant-numeric: tabular-nums;
+      padding: 6px;
+    }
+
+    .frac-bar-line {
+      width: 100%;
+      height: 4px;
+      background: var(--text-primary);
+      border-radius: 2px;
+    }
+
+    /* 피드백 상자 */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      font-size: 18px;
+    }
+
+    .feedback-box.info {
+      background: var(--accent-blue-soft);
+      border-color: #7DD3FC;
+      color: #0C4A6E;
+    }
+
+    .feedback-box.success {
+      background: var(--accent-green-soft);
+      border-color: #6EE7B7;
+      color: #064E3B;
+    }
+
+    .feedback-box.error {
+      background: var(--accent-red-soft);
+      border-color: #FCA5A5;
+      color: #7F1D1D;
+    }
+
+    .feedback-box.warn {
+      background: var(--accent-amber-soft);
+      border-color: #FCD34D;
+      color: #78350F;
+    }
+
+    .feedback-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-row > button {
+      flex: 1 1 auto;
+    }
+
+    .choice-grid {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 16px 0;
+    }
+
+    .choice-grid > button {
+      flex: 1 1 100px;
+    }
+
+    .term-note {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 18px;
+    }
+
+    /* 교사용 설정 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .teacher-field-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .teacher-input {
+      min-height: 48px;
+      padding: 8px 12px;
+      font-size: 18px;
+      font-weight: 700;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .teacher-problem-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 12px 14px;
+      font-size: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.6;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 애니메이션: 결과 막대 이어 붙기 / 덜어내기 */
+    @keyframes slideJoin {
+      from {
+        opacity: 0.2;
+        transform: translateX(28px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes liftAway {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0.45;
+        transform: translateY(-10px);
+      }
+    }
+
+    .anim-join {
+      animation: slideJoin 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .anim-lift {
+      animation: liftAway 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-join,
+      .anim-lift {
+        animation: none;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .stepper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .step-item {
+        font-size: 16px;
+        padding: 6px 4px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 14px 12px 32px;
+      }
+      .stage-panel,
+      .control-panel {
+        padding: 16px;
+      }
+      .stepper {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================================================
+       교사용 설정 (TEACHER_CONFIG)
+       - 수업에 맞게 문제 목록과 무작위 분모 범위를 여기에서 직접 수정할 수 있습니다.
+       - 분모는 2~12 범위의 정수, 뺄셈은 결과가 음수가 되지 않도록 입력해 주세요.
+       ========================================================================= -->
+  <script id="teacher-config">
+    const TEACHER_CONFIG = {
+      // 무작위 문제 생성 시 사용할 분모 범위 (교과서 기준 2 ~ 12)
+      minDenominator: 2,
+      maxDenominator: 12,
+
+      // 교사 지정 문제 목록: { n1: 첫째 분자, d1: 첫째 분모, op: '+' 또는 '-', n2: 둘째 분자, d2: 둘째 분모 }
+      problemList: [
+        { n1: 1, d1: 2, op: '+', n2: 1, d2: 3 },
+        { n1: 3, d1: 4, op: '-', n2: 1, d2: 6 },
+        { n1: 2, d1: 3, op: '+', n2: 3, d2: 4 },
+        { n1: 5, d1: 6, op: '-', n2: 1, d2: 4 },
+        { n1: 1, d1: 4, op: '+', n2: 1, d2: 12 }
+      ],
+
+      // Google Apps Script 웹앱 주소 (비워 두면 아무것도 전송하지 않습니다)
+      gasWebAppUrl: ''
+    };
+  </script>
+
+  <header class="topbar">
+    <div class="brand-title">분수 막대 통분 탐구</div>
+
+    <div class="mode-tabs" role="tablist" aria-label="문제 출제 방식">
+      <button id="modeListBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">
+        교사 문제 목록
+      </button>
+      <button id="modeRandomBtn" class="tab-btn" type="button" role="tab" aria-selected="false">
+        무작위 문제
+      </button>
+      <button id="modeDecimalBtn" class="tab-btn" type="button" role="tab" aria-selected="false">
+        소수 비교
+      </button>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="openTeacherModalBtn" class="btn-secondary" type="button">
+        교사 설정
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 문제 탐색 바 -->
+    <section class="toolbar-row" aria-label="문제 선택">
+      <div id="listModeControls" class="problem-nav">
+        <span style="font-weight: 700; color: var(--text-secondary);">문제 고르기:</span>
+        <div id="problemSelectorStrip" class="problem-list-strip"></div>
+      </div>
+
+      <div id="randomModeControls" class="problem-nav hidden">
+        <span id="randomRangeLabel" style="font-weight: 700; color: var(--text-secondary);">분모 범위: 2 ~ 12</span>
+        <button id="newRandomBtn" class="btn-primary" type="button">새 문제 만들기</button>
+      </div>
+
+      <div id="decimalModeControls" class="problem-nav hidden">
+        <span style="font-weight: 700; color: var(--text-secondary);">소수 비교 고르기:</span>
+        <div id="decimalSelectorStrip" class="problem-list-strip"></div>
+        <button id="newDecimalBtn" class="btn-primary" type="button">새 소수 문제</button>
+      </div>
+
+      <div class="problem-nav">
+        <button id="prevProblemBtn" class="btn-secondary" type="button">이전 문제</button>
+        <button id="nextProblemBtn" class="btn-secondary" type="button">다음 문제</button>
+      </div>
+    </section>
+
+    <!-- 6단계 학습 흐름 -->
+    <nav id="fractionStepper" class="stepper" aria-label="학습 단계">
+      <button id="stepTab1" class="step-item current" type="button">1. 문제</button>
+      <button id="stepTab2" class="step-item" type="button">2. 막대 보기</button>
+      <button id="stepTab3" class="step-item" type="button">3. 배수 찾기</button>
+      <button id="stepTab4" class="step-item" type="button">4. 다시 자르기</button>
+      <button id="stepTab5" class="step-item" type="button">5. 계산하기</button>
+      <button id="stepTab6" class="step-item" type="button">6. 확인과 약분</button>
+    </nav>
+
+    <!-- 2단 탐구 화면 -->
+    <section class="workspace-grid">
+      <!-- 왼쪽/메인: 막대 그림 및 분수 SVG 무대 -->
+      <div class="stage-panel">
+        <div class="panel-heading">
+          <span id="stageTitle">1단계: 오늘의 분수 문제</span>
+          <button id="replayAnimBtn" class="btn-secondary hidden" type="button">움직임 다시 보기</button>
+        </div>
+
+        <!-- 현재 문제 SVG 수식 배너 -->
+        <div id="problemBanner" class="problem-banner" aria-live="polite"></div>
+
+        <!-- 메인 SVG 막대 시각화 영역 -->
+        <div id="barsStage" class="svg-stage-wrap"></div>
+
+        <!-- 5단계 오개념 비교 또는 대분수 추가 막대 영역 -->
+        <div id="extraBarsStage" class="svg-stage-wrap hidden" style="margin-top: 20px;"></div>
+      </div>
+
+      <!-- 오른쪽: 단계별 활동 및 피드백 카드 -->
+      <div class="control-panel">
+        <h2 id="controlTitle" class="panel-heading">문제를 살펴봅시다</h2>
+        <div id="controlBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 교사용 설정 모달 -->
+  <div id="teacherModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="teacherModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="teacherModalTitle">교사용 설정</h2>
+        <button id="closeTeacherModalBtn" class="btn-secondary" type="button">닫기</button>
+      </div>
+
+      <div class="teacher-field-row">
+        <label for="cfgMinDenom" style="font-weight: 700;">분모 범위:</label>
+        <input id="cfgMinDenom" class="teacher-input" type="number" min="2" max="11" style="width: 84px;" />
+        <span>~</span>
+        <input id="cfgMaxDenom" class="teacher-input" type="number" min="3" max="12" style="width: 84px;" />
+        <span style="color: var(--text-muted);">(2 ~ 12 사이 정수)</span>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label for="cfgProblemText" style="font-weight: 700; display: block; margin-bottom: 8px;">
+          교사 문제 목록 (한 줄에 하나씩, 예: 1/2 + 1/3 또는 3/4 - 1/6)
+        </label>
+        <textarea id="cfgProblemText" class="teacher-problem-textarea"></textarea>
+      </div>
+
+      <div style="margin-bottom: 10px;">
+        <label for="cfgGasUrl" style="font-weight: 700; display: block; margin-bottom: 6px;">
+          Google Apps Script 웹앱 주소 (선택 — 비워 두면 전송하지 않습니다)
+        </label>
+        <input id="cfgGasUrl" class="teacher-input" type="url" style="width: 100%;"
+          placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div id="teacherModalError" class="feedback-box error hidden"></div>
+
+      <div class="action-row" style="margin-top: 16px;">
+        <button id="resetTeacherConfigBtn" class="btn-secondary" type="button">기본 목록 복원</button>
+        <button id="saveTeacherConfigBtn" class="btn-primary" type="button">설정 적용하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 정수 기반 분수 수학 함수 (소수 근사 절대 금지)
+       ========================================================================= */
+    function gcd(a, b) {
+      let x = Math.abs(Math.trunc(a));
+      let y = Math.abs(Math.trunc(b));
+      while (y !== 0) {
+        const t = x % y;
+        x = y;
+        y = t;
+      }
+      return x === 0 ? 1 : x;
+    }
+
+    function lcm(a, b) {
+      const x = Math.abs(Math.trunc(a));
+      const y = Math.abs(Math.trunc(b));
+      if (x === 0 || y === 0) return 0;
+      return (x / gcd(x, y)) * y;
+    }
+
+    function simplifyFraction(n, d) {
+      if (d === 0) return { n: 0, d: 1 };
+      const sign = d < 0 ? -1 : 1;
+      const nn = n * sign;
+      const dd = d * sign;
+      if (nn === 0) return { n: 0, d: 1 };
+      const g = gcd(Math.abs(nn), dd);
+      return { n: nn / g, d: dd / g };
+    }
+
+    function compareFractions(a, b) {
+      return a.n * b.d - b.n * a.d;
+    }
+
+    function computeExactAnswer(problem) {
+      const common = lcm(problem.d1, problem.d2);
+      const a1 = problem.n1 * (common / problem.d1);
+      const a2 = problem.n2 * (common / problem.d2);
+      const rawN = problem.op === '+' ? a1 + a2 : a1 - a2;
+      const simplified = simplifyFraction(rawN, common);
+      return {
+        lcmDenom: common,
+        rawN: rawN,
+        rawD: common,
+        simN: simplified.n,
+        simD: simplified.d
+      };
+    }
+
+    function classifyFraction(n, d) {
+      if (n === 0) {
+        return { kind: '자연수(0)', whole: 0, remN: 0, remD: d };
+      }
+      if (n < d) {
+        return { kind: '진분수', whole: 0, remN: n, remD: d };
+      }
+      const whole = Math.floor(n / d);
+      const remN = n % d;
+      if (remN === 0) {
+        return { kind: '가분수(자연수 ' + whole + ')', whole: whole, remN: 0, remD: d };
+      }
+      return { kind: '가분수', whole: whole, remN: remN, remD: d };
+    }
+
+    // 분모를 10, 100, 1000으로 바꿀 수 있는지 정수 연산으로 판별
+    function fractionToExactDecimal(n, d) {
+      const s = simplifyFraction(n, d);
+      const targets = [
+        { denom: 10, places: 1 },
+        { denom: 100, places: 2 },
+        { denom: 1000, places: 3 }
+      ];
+      for (const t of targets) {
+        if (t.denom % s.d === 0) {
+          const mul = t.denom / s.d;
+          const eqN = s.n * mul;
+          const whole = Math.floor(eqN / t.denom);
+          const rem = eqN % t.denom;
+          const decStr = whole + '.' + String(rem).padStart(t.places, '0');
+          return {
+            convertible: true,
+            simN: s.n,
+            simD: s.d,
+            eqN: eqN,
+            eqD: t.denom,
+            places: t.places,
+            decStr: decStr
+          };
+        }
+      }
+      return {
+        convertible: false,
+        simN: s.n,
+        simD: s.d
+      };
+    }
+
+    // 소수 문자열을 부동소수점 오차 없이 정수(1/1000 단위)로 변환
+    function parseDecimalObj(str) {
+      const clean = String(str).trim();
+      const parts = clean.split('.');
+      const intPart = parseInt(parts[0] || '0', 10);
+      const fracPart = parts[1] || '';
+      const places = fracPart.length;
+      const padded3 = (fracPart + '000').slice(0, 3);
+      const milli = intPart * 1000 + parseInt(padded3, 10);
+      return { str: clean, places: places, milli: milli };
+    }
+
+    function padDecimalStr(decObj, targetPlaces) {
+      const parts = decObj.str.split('.');
+      const intPart = parts[0] || '0';
+      const fracPart = parts[1] || '';
+      return intPart + '.' + fracPart.padEnd(targetPlaces, '0');
+    }
+
+    /* =========================================================================
+       2. SVG 분수 표기 & 막대 그림 생성기
+       ========================================================================= */
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        for (const key in attrs) {
+          el.setAttribute(key, String(attrs[key]));
+        }
+      }
+      if (text !== undefined && text !== null) {
+        el.textContent = String(text);
+      }
+      return el;
+    }
+
+    // 분수 또는 대분수를 SVG로 선명하게 그리는 함수
+    function createFractionSVG(n, d, options) {
+      const opts = options || {};
+      const scale = opts.scale || 1;
+      const color = opts.color || '#0F172A';
+      const whole = opts.whole || 0;
+      const showWhole = whole > 0 && n > 0;
+
+      const numStr = String(n);
+      const denStr = String(d);
+      const digits = Math.max(numStr.length, denStr.length, 1);
+      const fracW = Math.max(36, digits * 18 + 14) * scale;
+      const wholeW = showWhole ? (String(whole).length * 20 + 12) * scale : 0;
+      const width = wholeW + fracW;
+      const height = 66 * scale;
+
+      const svg = svgEl('svg', {
+        width: width,
+        height: height,
+        viewBox: '0 0 ' + width + ' ' + height,
+        role: 'img',
+        'aria-label': showWhole ? (whole + '과 ' + d + '분의 ' + n) : (d + '분의 ' + n)
+      });
+
+      if (showWhole) {
+        svg.appendChild(svgEl('text', {
+          x: wholeW - 8 * scale,
+          y: height / 2 + 9 * scale,
+          'text-anchor': 'end',
+          'font-size': 26 * scale,
+          'font-weight': '800',
+          fill: color,
+          style: 'font-variant-numeric: tabular-nums;'
+        }, whole));
+      }
+
+      const cx = wholeW + fracW / 2;
+      const cy = height / 2;
+
+      svg.appendChild(svgEl('text', {
+        x: cx,
+        y: cy - 9 * scale,
+        'text-anchor': 'middle',
+        'font-size': 22 * scale,
+        'font-weight': '800',
+        fill: color,
+        style: 'font-variant-numeric: tabular-nums;'
+      }, n));
+
+      svg.appendChild(svgEl('line', {
+        x1: wholeW + 4 * scale,
+        y1: cy,
+        x2: width - 4 * scale,
+        y2: cy,
+        stroke: color,
+        'stroke-width': 3 * scale,
+        'stroke-linecap': 'round'
+      }));
+
+      svg.appendChild(svgEl('text', {
+        x: cx,
+        y: cy + 24 * scale,
+        'text-anchor': 'middle',
+        'font-size': 22 * scale,
+        'font-weight': '800',
+        fill: color,
+        style: 'font-variant-numeric: tabular-nums;'
+      }, d));
+
+      return svg;
+    }
+
+    function createSymbolSVG(symbol, options) {
+      const opts = options || {};
+      const scale = opts.scale || 1;
+      const color = opts.color || '#0F172A';
+      const w = 32 * scale;
+      const h = 66 * scale;
+      const svg = svgEl('svg', {
+        width: w,
+        height: h,
+        viewBox: '0 0 ' + w + ' ' + h,
+        'aria-hidden': 'true'
+      });
+      svg.appendChild(svgEl('text', {
+        x: w / 2,
+        y: h / 2 + 9 * scale,
+        'text-anchor': 'middle',
+        'font-size': 28 * scale,
+        'font-weight': '800',
+        fill: color
+      }, symbol));
+      return svg;
+    }
+
+    // SVG 내부에 분수 텍스트를 직접 그리는 헬퍼
+    function appendInlineSVGFraction(parentSvg, cx, cy, n, d, color, fontSize) {
+      const fs = fontSize || 18;
+      const lineW = Math.max(26, Math.max(String(n).length, String(d).length) * (fs * 0.72) + 8);
+
+      parentSvg.appendChild(svgEl('text', {
+        x: cx,
+        y: cy - 6,
+        'text-anchor': 'middle',
+        'font-size': fs,
+        'font-weight': '800',
+        fill: color,
+        style: 'font-variant-numeric: tabular-nums;'
+      }, n));
+
+      parentSvg.appendChild(svgEl('line', {
+        x1: cx - lineW / 2,
+        y1: cy,
+        x2: cx + lineW / 2,
+        y2: cy,
+        stroke: color,
+        'stroke-width': 2.5,
+        'stroke-linecap': 'round'
+      }));
+
+      parentSvg.appendChild(svgEl('text', {
+        x: cx,
+        y: cy + fs + 1,
+        'text-anchor': 'middle',
+        'font-size': fs,
+        'font-weight': '800',
+        fill: color,
+        style: 'font-variant-numeric: tabular-nums;'
+      }, d));
+    }
+
+    // SVG 막대 1개 그리기 (원래 분할 또는 다시 자른 분할, 어긋남 표시 포함)
+    function drawBarRow(svg, config) {
+      const {
+        y,
+        barX,
+        barW,
+        barH,
+        origN,
+        origD,
+        cutDenom,
+        fillColor,
+        labelText,
+        showEquivalent,
+        showMisalignment,
+        wholeCount,
+        hideLabel,
+        mixedWhole,
+        mixedRemN
+      } = config;
+
+      const totalWholes = wholeCount || 1;
+      const singleW = barW / totalWholes;
+
+      // 왼쪽 라벨
+      if (labelText) {
+        svg.appendChild(svgEl('text', {
+          x: 10,
+          y: y + barH / 2 + 6,
+          'font-size': 18,
+          'font-weight': '700',
+          fill: '#334155'
+        }, labelText));
+      }
+
+      // 0 ~ 1(또는 2) 눈금
+      svg.appendChild(svgEl('text', {
+        x: barX,
+        y: y - 8,
+        'text-anchor': 'middle',
+        'font-size': 15,
+        'font-weight': '700',
+        fill: '#64748B'
+      }, '0'));
+
+      for (let w = 1; w <= totalWholes; w++) {
+        svg.appendChild(svgEl('text', {
+          x: barX + singleW * w,
+          y: y - 8,
+          'text-anchor': 'middle',
+          'font-size': 15,
+          'font-weight': '700',
+          fill: '#64748B'
+        }, String(w)));
+      }
+
+      // 배경 트랙
+      svg.appendChild(svgEl('rect', {
+        x: barX,
+        y: y,
+        width: barW,
+        height: barH,
+        rx: 6,
+        fill: '#F1F5F9',
+        stroke: '#94A3B8',
+        'stroke-width': 2
+      }));
+
+      // 색칠된 영역 (정수 비례 좌표)
+      const fillRatioW = (singleW * origN) / origD;
+      if (origN > 0) {
+        svg.appendChild(svgEl('rect', {
+          x: barX,
+          y: y,
+          width: Math.min(fillRatioW, barW),
+          height: barH,
+          rx: 6,
+          fill: fillColor,
+          opacity: '0.86'
+        }));
+      }
+
+      // 다시 자른 눈금 (cutDenom이 있을 때)
+      if (cutDenom && cutDenom > 0) {
+        const isAligned = cutDenom % origD === 0;
+        const totalSlices = cutDenom * totalWholes;
+
+        for (let i = 1; i < totalSlices; i++) {
+          const lx = barX + (singleW * i) / cutDenom;
+          svg.appendChild(svgEl('line', {
+            x1: lx,
+            y1: y + 2,
+            x2: lx,
+            y2: y + barH - 2,
+            stroke: isAligned ? '#0F172A' : '#DC2626',
+            'stroke-width': isAligned ? 1.5 : 2,
+            'stroke-dasharray': isAligned ? 'none' : '4,3',
+            opacity: isAligned ? '0.65' : '0.85'
+          }));
+        }
+
+        // 원래 분할선 (굵은 선으로 겹쳐서 비교)
+        for (let j = 1; j < origD * totalWholes; j++) {
+          const ox = barX + (singleW * j) / origD;
+          svg.appendChild(svgEl('line', {
+            x1: ox,
+            y1: y,
+            x2: ox,
+            y2: y + barH,
+            stroke: '#0F172A',
+            'stroke-width': 2.5,
+            opacity: '0.35'
+          }));
+        }
+
+        // 공통분모가 아닐 때 경계가 어긋나는 지점 강조!
+        if (showMisalignment && !isAligned) {
+          const edgeX = barX + fillRatioW;
+          svg.appendChild(svgEl('line', {
+            x1: edgeX,
+            y1: y - 10,
+            x2: edgeX,
+            y2: y + barH + 14,
+            stroke: '#DC2626',
+            'stroke-width': 3.5
+          }));
+          svg.appendChild(svgEl('circle', {
+            cx: edgeX,
+            cy: y + barH / 2,
+            r: 7,
+            fill: '#DC2626',
+            stroke: '#FFFFFF',
+            'stroke-width': 2
+          }));
+          svg.appendChild(svgEl('text', {
+            x: edgeX,
+            y: y + barH + 28,
+            'text-anchor': 'middle',
+            'font-size': 15,
+            'font-weight': '800',
+            fill: '#DC2626'
+          }, '✕ 경계 어긋남'));
+        }
+      } else {
+        // 원래 분할선만 표시
+        for (let j = 1; j < origD * totalWholes; j++) {
+          const ox = barX + (singleW * j) / origD;
+          svg.appendChild(svgEl('line', {
+            x1: ox,
+            y1: y,
+            x2: ox,
+            y2: y + barH,
+            stroke: '#0F172A',
+            'stroke-width': 2,
+            opacity: '0.55'
+          }));
+        }
+      }
+
+      // 외곽 테두리
+      svg.appendChild(svgEl('rect', {
+        x: barX,
+        y: y,
+        width: barW,
+        height: barH,
+        rx: 6,
+        fill: 'none',
+        stroke: '#334155',
+        'stroke-width': 2
+      }));
+
+      // 오른쪽 분수 표기
+      const rightCenter = barX + barW + 46;
+      if (hideLabel) {
+        svg.appendChild(svgEl('text', {
+          x: rightCenter,
+          y: y + barH / 2 + 8,
+          'text-anchor': 'middle',
+          'font-size': 22,
+          'font-weight': '800',
+          fill: '#64748B'
+        }, '?'));
+      } else if (mixedWhole && mixedWhole > 0 && mixedRemN > 0) {
+        svg.appendChild(svgEl('text', {
+          x: rightCenter - 22,
+          y: y + barH / 2 + 8,
+          'text-anchor': 'end',
+          'font-size': 22,
+          'font-weight': '800',
+          fill: fillColor,
+          style: 'font-variant-numeric: tabular-nums;'
+        }, mixedWhole));
+        appendInlineSVGFraction(svg, rightCenter + 6, y + barH / 2, mixedRemN, origD, fillColor, 18);
+      } else if (showEquivalent && cutDenom && cutDenom % origD === 0) {
+        const eqN = origN * (cutDenom / origD);
+        appendInlineSVGFraction(svg, rightCenter, y + barH / 2, eqN, cutDenom, fillColor, 18);
+      } else {
+        appendInlineSVGFraction(svg, rightCenter, y + barH / 2, origN, origD, fillColor, 18);
+      }
+    }
+
+    /* =========================================================================
+       3. 앱 상태 및 교사 문제 관리
+       ========================================================================= */
+    const DEFAULT_PROBLEMS = TEACHER_CONFIG.problemList.map(p => ({ ...p }));
+
+    const DECIMAL_PRESETS = [
+      ['0.25', '0.3'],
+      ['0.4', '0.39'],
+      ['0.09', '0.1'],
+      ['1.2', '1.15'],
+      ['0.35', '0.3'],
+      ['0.7', '0.68']
+    ];
+
+    const state = {
+      mode: 'list', // 'list' | 'random' | 'decimal'
+      problems: TEACHER_CONFIG.problemList.map(p => ({ ...p })),
+      minDenom: TEACHER_CONFIG.minDenominator,
+      maxDenom: TEACHER_CONFIG.maxDenominator,
+      gasWebAppUrl: TEACHER_CONFIG.gasWebAppUrl || '',
+      currentIndex: 0,
+      currentProblem: { ...TEACHER_CONFIG.problemList[0] },
+
+      // 단계: 1(문제), 2(막대), 3(배수 찾기), 4(다시 자르기), 5(계산), 6(피드백/약분)
+      step: 1,
+      maxReachedStep: 1,
+
+      // 3단계(배수 찾기) 상태
+      multiplesEvents: [],
+      multiplesShownCount: 0,
+      multiplesDone: false,
+      multiplesTimer: null,
+
+      // 4단계(다시 자르기) 상태
+      cutCandidates: [],
+      selectedCut: null,
+      cutStatus: 'idle', // 'idle' | 'aligned' | 'misaligned'
+      commonDenom: null,
+
+      // 5단계(계산하기) 상태
+      userN: '',
+      userD: '',
+      animTick: 0,
+
+      // 6단계(피드백/약분) 상태
+      feedbackType: 'none', // 'none' | 'misconception' | 'wrong' | 'needReduce' | 'confirmIrreducible' | 'complete'
+      lastSubmitted: null,
+      reduceN: '',
+      reduceD: '',
+      reduceFeedback: '',
+
+      // 소수 비교 모드 상태
+      decPresetIndex: 0,
+      decProblem: { a: parseDecimalObj('0.25'), b: parseDecimalObj('0.3') },
+      decStatus: 'idle', // 'idle' | 'wrong' | 'correct'
+      decPickedSide: null, // 'a' | 'b' | null
+      decShowPadded: false
+    };
+
+    function sendRecordToSheet(problemText, studentAnswerText, isCorrect) {
+      const url = (state.gasWebAppUrl || '').trim();
+      if (!url) return;
+      const payload = {
+        problem: problemText,
+        studentAnswer: studentAnswerText,
+        isCorrect: Boolean(isCorrect),
+        resultLabel: isCorrect ? '정답' : '오답',
+        timestamp: new Date().toLocaleString('ko-KR')
+      };
+      try {
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
+      } catch (e) {
+        // 전송 실패 시에도 학습 흐름 유지
+      }
+    }
+
+    function formatProblemString(p) {
+      return p.n1 + '/' + p.d1 + ' ' + (p.op === '+' ? '+' : '-') + ' ' + p.n2 + '/' + p.d2;
+    }
+
+    function generateRandomDecimalPair() {
+      const useOnePlus = Math.random() < 0.25;
+      const baseInt = useOnePlus ? 1 : 0;
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const tenths = Math.floor(Math.random() * 8) + 1; // 1..8
+        const hundredths = Math.floor(Math.random() * 9) + 1; // 1..9
+        const delta = Math.random() < 0.6 ? 1 : -1;
+        let otherTenths = tenths + delta;
+        if (otherTenths < 1 || otherTenths > 9) otherTenths = tenths - delta;
+
+        const strA = baseInt + '.' + tenths + hundredths;
+        const strB = baseInt + '.' + otherTenths;
+        if (Math.random() < 0.5) {
+          return { a: parseDecimalObj(strA), b: parseDecimalObj(strB) };
+        }
+        return { a: parseDecimalObj(strB), b: parseDecimalObj(strA) };
+      }
+      return { a: parseDecimalObj('0.25'), b: parseDecimalObj('0.3') };
+    }
+
+    function loadDecimalPair(pairStrings) {
+      clearMultiplesTimer();
+      state.decProblem = {
+        a: parseDecimalObj(pairStrings[0]),
+        b: parseDecimalObj(pairStrings[1])
+      };
+      state.decStatus = 'idle';
+      state.decPickedSide = null;
+      state.decShowPadded = false;
+      renderAll();
+    }
+
+    function buildMultiplesSequence(d1, d2) {
+      const L = lcm(d1, d2);
+      const map = new Map();
+      for (let v = d1; v <= L; v += d1) {
+        map.set(v, { val: v, from1: true, from2: false, isLCM: v === L });
+      }
+      for (let v = d2; v <= L; v += d2) {
+        if (map.has(v)) {
+          const prev = map.get(v);
+          prev.from2 = true;
+          prev.isLCM = v === L;
+        } else {
+          map.set(v, { val: v, from1: false, from2: true, isLCM: v === L });
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => a.val - b.val);
+    }
+
+    function clearMultiplesTimer() {
+      if (state.multiplesTimer !== null) {
+        clearInterval(state.multiplesTimer);
+        state.multiplesTimer = null;
+      }
+    }
+
+    function startMultiplesAnimation() {
+      clearMultiplesTimer();
+      state.multiplesShownCount = 0;
+      state.multiplesDone = false;
+      const total = state.multiplesEvents.length;
+      if (total === 0) {
+        state.multiplesDone = true;
+        renderAll();
+        return;
+      }
+      const intervalMs = total <= 10 ? 520 : 280;
+      state.multiplesTimer = setInterval(() => {
+        if (state.step !== 3) {
+          clearMultiplesTimer();
+          return;
+        }
+        state.multiplesShownCount++;
+        if (state.multiplesShownCount >= total) {
+          state.multiplesShownCount = total;
+          state.multiplesDone = true;
+          clearMultiplesTimer();
+        }
+        renderAll();
+      }, intervalMs);
+    }
+
+    function buildCutCandidates(d1, d2) {
+      const L = lcm(d1, d2);
+      const P = d1 * d2;
+      const validSecond = P !== L ? P : L * 2;
+
+      // 공통분모가 아닌 후보: 먼저 d1 + d2 (학생 오개념 유도 검증용)를 확인
+      let wrongCand = d1 + d2;
+      if (wrongCand < 2 || (wrongCand % d1 === 0 && wrongCand % d2 === 0)) {
+        wrongCand = L + 1;
+        while (wrongCand % d1 === 0 && wrongCand % d2 === 0) {
+          wrongCand++;
+        }
+      }
+
+      const arr = [L, validSecond, wrongCand];
+      // Fisher-Yates 셔플
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function generateRandomProblem() {
+      const minD = Math.max(2, Math.min(11, state.minDenom));
+      const maxD = Math.max(minD + 1, Math.min(12, state.maxDenom));
+
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const d1 = Math.floor(Math.random() * (maxD - minD + 1)) + minD;
+        let d2 = Math.floor(Math.random() * (maxD - minD + 1)) + minD;
+        if (d1 === d2) continue;
+
+        const n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
+        const n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
+        const op = Math.random() < 0.55 ? '+' : '-';
+
+        if (op === '-') {
+          const cmp = compareFractions({ n: n1, d: d1 }, { n: n2, d: d2 });
+          if (cmp > 0) {
+            return { n1, d1, op, n2, d2 };
+          }
+          if (cmp < 0) {
+            return { n1: n2, d1: d2, op, n2: n1, d2: d1 };
+          }
+          continue;
+        }
+        return { n1, d1, op, n2, d2 };
+      }
+      return { n1: 1, d1: 2, op: '+', n2: 1, d2: 3 };
+    }
+
+    function loadProblem(problemObj) {
+      clearMultiplesTimer();
+      state.currentProblem = { ...problemObj };
+      state.step = 1;
+      state.maxReachedStep = 1;
+      state.multiplesEvents = buildMultiplesSequence(problemObj.d1, problemObj.d2);
+      state.multiplesShownCount = 0;
+      state.multiplesDone = false;
+      state.cutCandidates = buildCutCandidates(problemObj.d1, problemObj.d2);
+      state.selectedCut = null;
+      state.cutStatus = 'idle';
+      state.commonDenom = null;
+      state.userN = '';
+      state.userD = '';
+      state.feedbackType = 'none';
+      state.lastSubmitted = null;
+      state.reduceN = '';
+      state.reduceD = '';
+      state.reduceFeedback = '';
+      state.animTick++;
+      renderAll();
+    }
+
+    function goToStep(targetStep) {
+      if (targetStep < 1 || targetStep > 6) return;
+      if (targetStep > state.maxReachedStep) return;
+      if (targetStep !== 3) {
+        clearMultiplesTimer();
+      }
+      state.step = targetStep;
+      if (targetStep === 3 && !state.multiplesDone) {
+        renderAll();
+        startMultiplesAnimation();
+        return;
+      }
+      if (targetStep === 5) {
+        state.animTick++;
+      }
+      renderAll();
+    }
+
+    function advanceToStep(nextStep) {
+      if (nextStep > state.maxReachedStep) {
+        state.maxReachedStep = nextStep;
+      }
+      if (nextStep !== 3) {
+        clearMultiplesTimer();
+      }
+      state.step = nextStep;
+      if (nextStep === 3 && !state.multiplesDone) {
+        renderAll();
+        startMultiplesAnimation();
+        return;
+      }
+      if (nextStep === 5) {
+        state.animTick++;
+      }
+      renderAll();
+    }
+
+    /* =========================================================================
+       4. 렌더링 함수
+       ========================================================================= */
+    function renderToolbar() {
+      const listControls = document.getElementById('listModeControls');
+      const randomControls = document.getElementById('randomModeControls');
+      const decimalControls = document.getElementById('decimalModeControls');
+      const modeListBtn = document.getElementById('modeListBtn');
+      const modeRandomBtn = document.getElementById('modeRandomBtn');
+      const modeDecimalBtn = document.getElementById('modeDecimalBtn');
+      const prevBtn = document.getElementById('prevProblemBtn');
+      const nextBtn = document.getElementById('nextProblemBtn');
+      const stepper = document.getElementById('fractionStepper');
+
+      modeListBtn.classList.toggle('active', state.mode === 'list');
+      modeListBtn.setAttribute('aria-selected', String(state.mode === 'list'));
+      modeRandomBtn.classList.toggle('active', state.mode === 'random');
+      modeRandomBtn.setAttribute('aria-selected', String(state.mode === 'random'));
+      modeDecimalBtn.classList.toggle('active', state.mode === 'decimal');
+      modeDecimalBtn.setAttribute('aria-selected', String(state.mode === 'decimal'));
+
+      if (state.mode === 'list') {
+        listControls.classList.remove('hidden');
+        randomControls.classList.add('hidden');
+        decimalControls.classList.add('hidden');
+        stepper.classList.remove('hidden');
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+
+        prevBtn.disabled = state.currentIndex <= 0;
+        nextBtn.disabled = state.currentIndex >= state.problems.length - 1;
+
+        const strip = document.getElementById('problemSelectorStrip');
+        strip.innerHTML = '';
+        state.problems.forEach((p, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'prob-select-btn tabular-nums' + (idx === state.currentIndex ? ' active' : '');
+          const opSign = p.op === '+' ? '+' : '−';
+          btn.textContent = p.n1 + '/' + p.d1 + ' ' + opSign + ' ' + p.n2 + '/' + p.d2;
+          btn.addEventListener('click', () => {
+            state.currentIndex = idx;
+            loadProblem(state.problems[idx]);
+          });
+          strip.appendChild(btn);
+        });
+      } else if (state.mode === 'random') {
+        listControls.classList.add('hidden');
+        randomControls.classList.remove('hidden');
+        decimalControls.classList.add('hidden');
+        stepper.classList.remove('hidden');
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        document.getElementById('randomRangeLabel').textContent =
+          '분모 범위: ' + state.minDenom + ' ~ ' + state.maxDenom;
+      } else {
+        listControls.classList.add('hidden');
+        randomControls.classList.add('hidden');
+        decimalControls.classList.remove('hidden');
+        stepper.classList.add('hidden');
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+
+        const dStrip = document.getElementById('decimalSelectorStrip');
+        dStrip.innerHTML = '';
+        DECIMAL_PRESETS.forEach((pair, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'prob-select-btn tabular-nums' + (state.decPresetIndex === idx ? ' active' : '');
+          btn.textContent = pair[0] + ' · ' + pair[1];
+          btn.addEventListener('click', () => {
+            state.decPresetIndex = idx;
+            loadDecimalPair(pair);
+          });
+          dStrip.appendChild(btn);
+        });
+      }
+    }
+
+    function renderStepper() {
+      if (state.mode === 'decimal') return;
+      for (let s = 1; s <= 6; s++) {
+        const el = document.getElementById('stepTab' + s);
+        el.classList.remove('current', 'done');
+        if (s === state.step) {
+          el.classList.add('current');
+        } else if (s < state.maxReachedStep || (s === 6 && state.feedbackType === 'complete')) {
+          el.classList.add('done');
+        }
+        el.disabled = s > state.maxReachedStep;
+      }
+    }
+
+    function renderProblemBanner() {
+      const banner = document.getElementById('problemBanner');
+      banner.innerHTML = '';
+
+      if (state.mode === 'decimal') {
+        const { a, b } = state.decProblem;
+        const maxPlaces = Math.max(a.places, b.places);
+        const labelA = state.decShowPadded ? padDecimalStr(a, maxPlaces) : a.str;
+        const labelB = state.decShowPadded ? padDecimalStr(b, maxPlaces) : b.str;
+
+        const spanA = document.createElement('span');
+        spanA.className = 'tabular-nums';
+        spanA.style.cssText = 'font-size: 32px; font-weight: 800; color: #0284C7;';
+        spanA.textContent = labelA;
+
+        const vsSpan = document.createElement('span');
+        vsSpan.style.cssText = 'font-size: 24px; font-weight: 700; color: #64748B;';
+        vsSpan.textContent = state.decStatus === 'correct'
+          ? (a.milli > b.milli ? '>' : '<')
+          : '와';
+
+        const spanB = document.createElement('span');
+        spanB.className = 'tabular-nums';
+        spanB.style.cssText = 'font-size: 32px; font-weight: 800; color: #D97706;';
+        spanB.textContent = labelB;
+
+        banner.appendChild(spanA);
+        banner.appendChild(vsSpan);
+        banner.appendChild(spanB);
+        return;
+      }
+
+      const p = state.currentProblem;
+      const opSign = p.op === '+' ? '+' : '−';
+      banner.appendChild(createFractionSVG(p.n1, p.d1, { color: '#0284C7', scale: 1.05 }));
+      banner.appendChild(createSymbolSVG(opSign, { color: '#0F172A', scale: 1.05 }));
+      banner.appendChild(createFractionSVG(p.n2, p.d2, { color: '#D97706', scale: 1.05 }));
+
+      // 통분이 완료된 뒤 5~6단계에서는 통분된 식도 나란히 표시
+      if (state.step >= 5 && state.commonDenom) {
+        const cd = state.commonDenom;
+        const eq1 = p.n1 * (cd / p.d1);
+        const eq2 = p.n2 * (cd / p.d2);
+        banner.appendChild(createSymbolSVG('=', { color: '#475569', scale: 1.05 }));
+        banner.appendChild(createFractionSVG(eq1, cd, { color: '#0284C7', scale: 1.05 }));
+        banner.appendChild(createSymbolSVG(opSign, { color: '#0F172A', scale: 1.05 }));
+        banner.appendChild(createFractionSVG(eq2, cd, { color: '#D97706', scale: 1.05 }));
+      }
+    }
+
+    function renderBarsStage() {
+      const p = state.currentProblem;
+      const stage = document.getElementById('barsStage');
+      const extraStage = document.getElementById('extraBarsStage');
+      const replayBtn = document.getElementById('replayAnimBtn');
+      const stageTitle = document.getElementById('stageTitle');
+
+      stage.innerHTML = '';
+      extraStage.innerHTML = '';
+      extraStage.classList.add('hidden');
+      replayBtn.classList.add('hidden');
+
+      if (state.mode === 'decimal') {
+        stageTitle.textContent = '소수 비교: 수직선에서 두 소수 크기 비교하기';
+        renderDecimalStage(stage);
+        return;
+      }
+
+      const titles = {
+        1: '1단계: 문제 확인하기',
+        2: '2단계: 두 분수를 막대로 보기',
+        3: '3단계: 수직선에서 두 분모의 배수 찾기',
+        4: '4단계: 같은 크기 조각으로 다시 자르기 (통분)',
+        5: '5단계: 통분한 막대로 더하고 빼기',
+        6: '6단계: 정답 확인과 약분하기'
+      };
+      stageTitle.textContent = titles[state.step];
+
+      if (state.step === 1) {
+        const svg = svgEl('svg', { viewBox: '0 0 720 150', role: 'img', 'aria-label': '전체 1 막대 안내' });
+        svg.appendChild(svgEl('text', {
+          x: 360,
+          y: 44,
+          'text-anchor': 'middle',
+          'font-size': 20,
+          'font-weight': '700',
+          fill: '#475569'
+        }, '아래 길이가 같은 막대 1개를 나누어 두 분수의 크기를 비교해 봅시다.'));
+        drawBarRow(svg, {
+          y: 78,
+          barX: 110,
+          barW: 500,
+          barH: 46,
+          origN: 1,
+          origD: 1,
+          cutDenom: null,
+          fillColor: '#CBD5E1',
+          labelText: '전체 1'
+        });
+        stage.appendChild(svg);
+        return;
+      }
+
+      if (state.step === 3) {
+        renderMultiplesStage(stage);
+        return;
+      }
+
+      // 2, 4, 5, 6단계 공통: 두 분수 막대
+      const showCut = state.step >= 4 && state.selectedCut !== null;
+      const cutDenom = state.step >= 5 ? state.commonDenom : (showCut ? state.selectedCut : null);
+      const isAligned = cutDenom ? (cutDenom % p.d1 === 0 && cutDenom % p.d2 === 0) : false;
+
+      // 결과 막대 높이 계산 (5단계 이상 또는 6단계 완료)
+      const showResultBar = state.step >= 5 && state.commonDenom !== null;
+      const cd = state.commonDenom;
+      const exact = computeExactAnswer(p);
+      const needsTwoWholes = showResultBar && p.op === '+' && (exact.rawN > exact.rawD);
+      const svgH = showResultBar ? 355 : 245;
+
+      const svg = svgEl('svg', {
+        viewBox: '0 0 720 ' + svgH,
+        role: 'img',
+        'aria-label': '분수 막대 그림'
+      });
+
+      const barX = 120;
+      const barW = 470;
+      const singleUnitW = needsTwoWholes ? barW / 2 : barW;
+
+      // 첫째 분수 막대 (2개로 늘어난 경우 왼쪽 1단위 안에 그림)
+      drawBarRow(svg, {
+        y: 34,
+        barX: barX,
+        barW: singleUnitW,
+        barH: 46,
+        origN: p.n1,
+        origD: p.d1,
+        cutDenom: cutDenom,
+        fillColor: '#0284C7',
+        labelText: '첫째 분수',
+        showEquivalent: isAligned,
+        showMisalignment: state.step === 4 && state.cutStatus === 'misaligned',
+        wholeCount: 1
+      });
+
+      // 둘째 분수 막대
+      drawBarRow(svg, {
+        y: 138,
+        barX: barX,
+        barW: singleUnitW,
+        barH: 46,
+        origN: p.n2,
+        origD: p.d2,
+        cutDenom: cutDenom,
+        fillColor: '#D97706',
+        labelText: p.op === '+' ? '둘째 분수' : '덜어낼 양',
+        showEquivalent: isAligned,
+        showMisalignment: state.step === 4 && state.cutStatus === 'misaligned',
+        wholeCount: 1
+      });
+
+      // 4~5단계: 이어 붙이기(덧셈) / 덜어내기(뺄셈) 결과 막대
+      if (showResultBar) {
+        replayBtn.classList.remove('hidden');
+        const eq1 = p.n1 * (cd / p.d1);
+        const eq2 = p.n2 * (cd / p.d2);
+        const resY = 254;
+        const resH = 52;
+        const wholeCnt = needsTwoWholes ? 2 : 1;
+        const resBarW = barW;
+        const sliceW = (resBarW / wholeCnt) / cd;
+
+        svg.appendChild(svgEl('line', {
+          x1: 16,
+          y1: 218,
+          x2: 704,
+          y2: 218,
+          stroke: '#E2E8F0',
+          'stroke-width': 2
+        }));
+
+        svg.appendChild(svgEl('text', {
+          x: 10,
+          y: resY + resH / 2 + 6,
+          'font-size': 18,
+          'font-weight': '800',
+          fill: '#0F172A'
+        }, p.op === '+' ? '이어 붙인 값' : '남은 값'));
+
+        // 눈금 0, 1, (2)
+        svg.appendChild(svgEl('text', {
+          x: barX,
+          y: resY - 8,
+          'text-anchor': 'middle',
+          'font-size': 15,
+          'font-weight': '700',
+          fill: '#64748B'
+        }, '0'));
+        for (let w = 1; w <= wholeCnt; w++) {
+          svg.appendChild(svgEl('text', {
+            x: barX + (resBarW / wholeCnt) * w,
+            y: resY - 8,
+            'text-anchor': 'middle',
+            'font-size': 15,
+            'font-weight': '700',
+            fill: '#64748B'
+          }, String(w)));
+        }
+
+        // 바탕 트랙
+        svg.appendChild(svgEl('rect', {
+          x: barX,
+          y: resY,
+          width: resBarW,
+          height: resH,
+          rx: 6,
+          fill: '#F1F5F9',
+          stroke: '#94A3B8',
+          'stroke-width': 2
+        }));
+
+        if (p.op === '+') {
+          // 첫째 조각들 (파랑)
+          svg.appendChild(svgEl('rect', {
+            x: barX,
+            y: resY,
+            width: sliceW * eq1,
+            height: resH,
+            rx: 4,
+            fill: '#0284C7',
+            opacity: '0.86'
+          }));
+
+          // 둘째 조각들 (주황 - 이어 붙는 애니메이션)
+          const joinRect = svgEl('rect', {
+            x: barX + sliceW * eq1,
+            y: resY,
+            width: sliceW * eq2,
+            height: resH,
+            rx: 4,
+            fill: '#D97706',
+            opacity: '0.88',
+            class: 'anim-join'
+          });
+          svg.appendChild(joinRect);
+
+          // 안내 브래킷 텍스트
+          svg.appendChild(svgEl('text', {
+            x: barX + sliceW * eq1 + (sliceW * eq2) / 2,
+            y: resY + resH + 22,
+            'text-anchor': 'middle',
+            'font-size': 15,
+            'font-weight': '700',
+            fill: '#B45309'
+          }, '+ ' + eq2 + '조각 이어 붙임'));
+        } else {
+          // 뺄셈: 남은 eq1 - eq2 조각 (파랑) + 덜어내는 eq2 조각 (점선/위로 들림)
+          const remCount = eq1 - eq2;
+          if (remCount > 0) {
+            svg.appendChild(svgEl('rect', {
+              x: barX,
+              y: resY,
+              width: sliceW * remCount,
+              height: resH,
+              rx: 4,
+              fill: '#0284C7',
+              opacity: '0.88'
+            }));
+          }
+
+          const liftGroup = svgEl('g', { class: 'anim-lift' });
+          liftGroup.appendChild(svgEl('rect', {
+            x: barX + sliceW * remCount,
+            y: resY,
+            width: sliceW * eq2,
+            height: resH,
+            rx: 4,
+            fill: '#FCA5A5',
+            stroke: '#DC2626',
+            'stroke-width': 2,
+            'stroke-dasharray': '5,4'
+          }));
+          liftGroup.appendChild(svgEl('line', {
+            x1: barX + sliceW * remCount + 4,
+            y1: resY + 6,
+            x2: barX + sliceW * eq1 - 4,
+            y2: resY + resH - 6,
+            stroke: '#DC2626',
+            'stroke-width': 2.5
+          }));
+          svg.appendChild(liftGroup);
+
+          svg.appendChild(svgEl('text', {
+            x: barX + sliceW * remCount + (sliceW * eq2) / 2,
+            y: resY + resH + 22,
+            'text-anchor': 'middle',
+            'font-size': 15,
+            'font-weight': '700',
+            fill: '#DC2626'
+          }, '− ' + eq2 + '조각 덜어냄'));
+        }
+
+        // 조각 분할선
+        const totalSlices = cd * wholeCnt;
+        for (let i = 1; i < totalSlices; i++) {
+          const sx = barX + sliceW * i;
+          const isWholeLine = i === cd;
+          svg.appendChild(svgEl('line', {
+            x1: sx,
+            y1: resY,
+            x2: sx,
+            y2: resY + resH,
+            stroke: isWholeLine ? '#0F172A' : '#0F172A',
+            'stroke-width': isWholeLine ? 3 : 1.4,
+            opacity: isWholeLine ? '0.9' : '0.55'
+          }));
+        }
+
+        svg.appendChild(svgEl('rect', {
+          x: barX,
+          y: resY,
+          width: resBarW,
+          height: resH,
+          rx: 6,
+          fill: 'none',
+          stroke: '#334155',
+          'stroke-width': 2
+        }));
+
+        // 완료 후 결과 분수 표시
+        if (state.step === 6 && (state.feedbackType === 'needReduce' || state.feedbackType === 'confirmIrreducible' || state.feedbackType === 'complete')) {
+          const finalN = p.op === '+' ? eq1 + eq2 : eq1 - eq2;
+          appendInlineSVGFraction(svg, barX + resBarW + 46, resY + resH / 2, finalN, cd, '#059669', 18);
+        } else {
+          svg.appendChild(svgEl('text', {
+            x: barX + resBarW + 46,
+            y: resY + resH / 2 + 8,
+            'text-anchor': 'middle',
+            'font-size': 24,
+            'font-weight': '800',
+            fill: '#64748B'
+          }, '?'));
+        }
+      }
+
+      stage.appendChild(svg);
+
+      // 6단계 특수 비교 막대 (오개념 반박 OR 약분/대분수 막대)
+      renderExtraStage();
+    }
+
+    function renderMultiplesStage(stage) {
+      const p = state.currentProblem;
+      const L = lcm(p.d1, p.d2);
+      const maxAxis = L + 1;
+      const lineX = 115;
+      const lineW = 550;
+      const lineY1 = 78;
+      const lineY2 = 166;
+      const shownEvents = state.multiplesEvents.slice(0, state.multiplesShownCount);
+
+      const svg = svgEl('svg', {
+        viewBox: '0 0 720 432',
+        role: 'img',
+        'aria-label': '두 분모의 배수를 수직선에 찍어 최소공배수를 찾고 막대와 연결해 보기'
+      });
+
+      const xForVal = val => lineX + (lineW * val) / maxAxis;
+
+      // 겹친 수(최소공배수) 수직 강조선
+      if (state.multiplesDone) {
+        const lx = xForVal(L);
+        svg.appendChild(svgEl('rect', {
+          x: lx - 18,
+          y: lineY1 - 34,
+          width: 36,
+          height: (lineY2 - lineY1) + 64,
+          rx: 10,
+          fill: '#D1FAE5',
+          stroke: '#059669',
+          'stroke-width': 2
+        }));
+        svg.appendChild(svgEl('text', {
+          x: Math.min(lx + 14, 704),
+          y: 26,
+          'text-anchor': 'end',
+          'font-size': 17,
+          'font-weight': '800',
+          fill: '#065F46'
+        }, '공배수 · 최소공배수: ' + L));
+      }
+
+      // 두 수직선 그리기
+      const drawNumberLine = (yPos, denom, color, label) => {
+        svg.appendChild(svgEl('text', {
+          x: 10,
+          y: yPos + 6,
+          'font-size': 18,
+          'font-weight': '800',
+          fill: color
+        }, label));
+
+        svg.appendChild(svgEl('line', {
+          x1: lineX,
+          y1: yPos,
+          x2: lineX + lineW,
+          y2: yPos,
+          stroke: '#64748B',
+          'stroke-width': 2.5,
+          'stroke-linecap': 'round'
+        }));
+
+        // 눈금: L이 클 때도 숫자가 겹치지 않도록 표시 간격 조절
+        const labelStep = L <= 18 ? 1 : (L <= 36 ? 2 : 0);
+        for (let t = 0; t <= L; t++) {
+          const tx = xForVal(t);
+          const isMajor = t === 0 || t % denom === 0 || t === L;
+          svg.appendChild(svgEl('line', {
+            x1: tx,
+            y1: yPos - (isMajor ? 7 : 4),
+            x2: tx,
+            y2: yPos + (isMajor ? 7 : 4),
+            stroke: isMajor ? '#475569' : '#CBD5E1',
+            'stroke-width': isMajor ? 2 : 1.2
+          }));
+
+          if (t === 0 || (labelStep > 0 && t % labelStep === 0)) {
+            svg.appendChild(svgEl('text', {
+              x: tx,
+              y: yPos + 24,
+              'text-anchor': 'middle',
+              'font-size': 13,
+              'font-weight': '700',
+              fill: '#64748B',
+              style: 'font-variant-numeric: tabular-nums;'
+            }, t));
+          }
+        }
+      };
+
+      drawNumberLine(lineY1, p.d1, '#0284C7', p.d1 + '의 배수');
+      drawNumberLine(lineY2, p.d2, '#D97706', p.d2 + '의 배수');
+
+      // 차례로 찍힌 배수 점들 표시
+      shownEvents.forEach(ev => {
+        const px = xForVal(ev.val);
+        if (ev.from1) {
+          const isOverlap = ev.isLCM && state.multiplesDone;
+          svg.appendChild(svgEl('circle', {
+            cx: px,
+            cy: lineY1,
+            r: isOverlap ? 10 : 8,
+            fill: isOverlap ? '#059669' : '#0284C7',
+            stroke: '#FFFFFF',
+            'stroke-width': 2.5
+          }));
+          svg.appendChild(svgEl('text', {
+            x: px,
+            y: lineY1 - 15,
+            'text-anchor': 'middle',
+            'font-size': 15,
+            'font-weight': '800',
+            fill: isOverlap ? '#065F46' : '#0369A1',
+            style: 'font-variant-numeric: tabular-nums;'
+          }, ev.val));
+        }
+        if (ev.from2) {
+          const isOverlap = ev.isLCM && state.multiplesDone;
+          svg.appendChild(svgEl('circle', {
+            cx: px,
+            cy: lineY2,
+            r: isOverlap ? 10 : 8,
+            fill: isOverlap ? '#059669' : '#D97706',
+            stroke: '#FFFFFF',
+            'stroke-width': 2.5
+          }));
+          svg.appendChild(svgEl('text', {
+            x: px,
+            y: lineY2 - 15,
+            'text-anchor': 'middle',
+            'font-size': 15,
+            'font-weight': '800',
+            fill: isOverlap ? '#065F46' : '#B45309',
+            style: 'font-variant-numeric: tabular-nums;'
+          }, ev.val));
+        }
+      });
+
+      // 수직선에서 아래 막대로 이어지는 연결 표시
+      svg.appendChild(svgEl('line', {
+        x1: 16,
+        y1: 214,
+        x2: 704,
+        y2: 214,
+        stroke: '#E2E8F0',
+        'stroke-width': 2
+      }));
+
+      if (state.multiplesDone) {
+        const lx = xForVal(L);
+        svg.appendChild(svgEl('line', {
+          x1: lx,
+          y1: lineY2 + 30,
+          x2: 360,
+          y2: 244,
+          stroke: '#059669',
+          'stroke-width': 2.5,
+          'stroke-dasharray': '5,4'
+        }));
+        svg.appendChild(svgEl('text', {
+          x: 360,
+          y: 238,
+          'text-anchor': 'middle',
+          'font-size': 17,
+          'font-weight': '800',
+          fill: '#065F46'
+        }, '최소공배수 ' + L + '조각으로 자르면 두 막대의 조각 크기가 같아집니다!'));
+      } else {
+        svg.appendChild(svgEl('text', {
+          x: 360,
+          y: 238,
+          'text-anchor': 'middle',
+          'font-size': 17,
+          'font-weight': '700',
+          fill: '#475569'
+        }, '수직선에서 두 배수가 처음 겹치는 수를 찾으면 아래 막대를 같은 크기로 자를 수 있어요.'));
+      }
+
+      // 아래 두 막대: 최소공배수 도달 전에는 원래 분할, 도달 후에는 L조각 분할 표시!
+      drawBarRow(svg, {
+        y: 274,
+        barX: 120,
+        barW: 470,
+        barH: 44,
+        origN: p.n1,
+        origD: p.d1,
+        cutDenom: state.multiplesDone ? L : null,
+        fillColor: '#0284C7',
+        labelText: '첫째 분수',
+        showEquivalent: state.multiplesDone,
+        wholeCount: 1
+      });
+
+      drawBarRow(svg, {
+        y: 360,
+        barX: 120,
+        barW: 470,
+        barH: 44,
+        origN: p.n2,
+        origD: p.d2,
+        cutDenom: state.multiplesDone ? L : null,
+        fillColor: '#D97706',
+        labelText: p.op === '+' ? '둘째 분수' : '덜어낼 양',
+        showEquivalent: state.multiplesDone,
+        wholeCount: 1
+      });
+
+      stage.appendChild(svg);
+    }
+
+    function renderExtraStage() {
+      const p = state.currentProblem;
+      const extra = document.getElementById('extraBarsStage');
+      extra.innerHTML = '';
+
+      if (state.step !== 6 || !state.lastSubmitted) return;
+
+      // Case 1: 분모끼리 계산한 오개념 막대 비교!
+      if (state.feedbackType === 'misconception' || state.feedbackType === 'wrong') {
+        const sub = state.lastSubmitted;
+        extra.classList.remove('hidden');
+
+        const svg = svgEl('svg', {
+          viewBox: '0 0 720 235',
+          role: 'img',
+          'aria-label': '입력한 답과 원래 분수 크기 비교 막대'
+        });
+
+        svg.appendChild(svgEl('text', {
+          x: 12,
+          y: 26,
+          'font-size': 19,
+          'font-weight': '800',
+          fill: '#991B1B'
+        }, state.feedbackType === 'misconception'
+          ? '원래 분수와 내가 입력한 답을 나란히 비교해 봅시다!'
+          : '내가 입력한 답을 막대로 그려 확인해 봅시다.'));
+
+        const barX = 130;
+        const barW = 460;
+
+        // 원래 첫째/둘째 분수 중 더 큰 분수 찾기 (비교 기준선 표시용)
+        const f1 = { n: p.n1, d: p.d1 };
+        const f2 = { n: p.n2, d: p.d2 };
+        const largerOrig = compareFractions(f1, f2) >= 0 ? f1 : f2;
+
+        drawBarRow(svg, {
+          y: 52,
+          barX: barX,
+          barW: barW,
+          barH: 38,
+          origN: p.n1,
+          origD: p.d1,
+          cutDenom: null,
+          fillColor: '#0284C7',
+          labelText: '첫째 분수'
+        });
+
+        drawBarRow(svg, {
+          y: 112,
+          barX: barX,
+          barW: barW,
+          barH: 38,
+          origN: p.n2,
+          origD: p.d2,
+          cutDenom: null,
+          fillColor: '#D97706',
+          labelText: '둘째 분수'
+        });
+
+        const subWhole = sub.n > sub.d ? Math.min(4, Math.ceil(sub.n / sub.d)) : 1;
+        drawBarRow(svg, {
+          y: 172,
+          barX: barX,
+          barW: barW,
+          barH: 42,
+          origN: sub.n,
+          origD: sub.d,
+          cutDenom: null,
+          fillColor: '#DC2626',
+          labelText: '내가 쓴 답',
+          wholeCount: subWhole
+        });
+
+        // 덧셈에서 원래 분수 하나보다도 작을 때 수직 비교선 그리기
+        if (p.op === '+' && compareFractions(sub, largerOrig) < 0 && subWhole === 1) {
+          const origEdgeX = barX + (barW * largerOrig.n) / largerOrig.d;
+          const subEdgeX = barX + (barW * sub.n) / sub.d;
+
+          svg.appendChild(svgEl('line', {
+            x1: origEdgeX,
+            y1: 46,
+            x2: origEdgeX,
+            y2: 222,
+            stroke: '#0F172A',
+            'stroke-width': 2.5,
+            'stroke-dasharray': '5,4'
+          }));
+
+          svg.appendChild(svgEl('line', {
+            x1: subEdgeX,
+            y1: 168,
+            x2: subEdgeX,
+            y2: 222,
+            stroke: '#DC2626',
+            'stroke-width': 2.5
+          }));
+        }
+
+        extra.appendChild(svg);
+        return;
+      }
+
+      // Case 2: 약분이 필요한 경우 묶어 보기 막대 OR 최종 완료 후 기약분수/대분수 막대 + 0~2 수직선
+      if (state.feedbackType === 'needReduce' || state.feedbackType === 'complete') {
+        const exact = computeExactAnswer(p);
+        const cls = classifyFraction(exact.simN, exact.simD);
+        const showReduceVisual = gcd(state.lastSubmitted.n, state.lastSubmitted.d) > 1 || exact.rawN !== exact.simN;
+        const showMixedVisual = state.feedbackType === 'complete' && exact.simN > exact.simD && cls.remN > 0;
+        const showResultNumberLine = state.feedbackType === 'complete';
+
+        if (!showReduceVisual && !showMixedVisual && !showResultNumberLine) return;
+
+        extra.classList.remove('hidden');
+        const barRows = (showReduceVisual ? 1 : 0) + (showMixedVisual ? 1 : 0);
+        const lineHeight = showResultNumberLine ? 140 : 0;
+        const totalH = (barRows > 0 ? barRows * 112 + 24 : 10) + lineHeight;
+
+        const svg = svgEl('svg', {
+          viewBox: '0 0 720 ' + totalH,
+          role: 'img',
+          'aria-label': '약분, 대분수 막대와 0에서 2 수직선 보기'
+        });
+
+        let curY = 44;
+        if (showReduceVisual) {
+          svg.appendChild(svgEl('text', {
+            x: 12,
+            y: 22,
+            'font-size': 18,
+            'font-weight': '800',
+            fill: '#065F46'
+          }, '약분 막대: 작은 조각을 같은 크기로 크게 묶어 보아요'));
+          drawBarRow(svg, {
+            y: curY,
+            barX: 130,
+            barW: 460,
+            barH: 46,
+            origN: exact.simN,
+            origD: exact.simD,
+            cutDenom: state.lastSubmitted.d,
+            fillColor: '#059669',
+            labelText: '큰 조각 묶기',
+            showEquivalent: false,
+            hideLabel: state.feedbackType === 'needReduce',
+            wholeCount: exact.simN > exact.simD ? 2 : 1
+          });
+          curY += 112;
+        }
+
+        if (showMixedVisual) {
+          svg.appendChild(svgEl('text', {
+            x: 12,
+            y: curY - 22,
+            'font-size': 18,
+            'font-weight': '800',
+            fill: '#0369A1'
+          }, '1보다 큰 가분수는 자연수 1과 진분수(대분수)로 나타낼 수 있어요'));
+          drawBarRow(svg, {
+            y: curY,
+            barX: 130,
+            barW: 460,
+            barH: 46,
+            origN: exact.simN,
+            origD: exact.simD,
+            cutDenom: null,
+            fillColor: '#0284C7',
+            labelText: '대분수 막대',
+            wholeCount: cls.whole + 1,
+            mixedWhole: cls.whole,
+            mixedRemN: cls.remN
+          });
+          curY += 112;
+        }
+
+        // 결과 분수 0~2 수직선 위 점 표시 + 소수 변환
+        if (showResultNumberLine) {
+          const decInfo = fractionToExactDecimal(exact.simN, exact.simD);
+          const nlTitleY = barRows > 0 ? curY - 12 : 24;
+          const nlY = nlTitleY + 62;
+          const nlX = 130;
+          const nlW = 460;
+
+          if (barRows > 0) {
+            svg.appendChild(svgEl('line', {
+              x1: 16,
+              y1: curY - 32,
+              x2: 704,
+              y2: curY - 32,
+              stroke: '#E2E8F0',
+              'stroke-width': 2
+            }));
+          }
+
+          svg.appendChild(svgEl('text', {
+            x: 12,
+            y: nlTitleY,
+            'font-size': 18,
+            'font-weight': '800',
+            fill: '#0F172A'
+          }, '0~2 수직선 위 결과 분수의 위치'));
+
+          svg.appendChild(svgEl('text', {
+            x: 704,
+            y: nlTitleY,
+            'text-anchor': 'end',
+            'font-size': 16,
+            'font-weight': '800',
+            fill: decInfo.convertible ? '#0369A1' : '#B45309',
+            style: 'font-variant-numeric: tabular-nums;'
+          }, decInfo.convertible
+            ? (decInfo.simN + '/' + decInfo.simD + ' = ' + decInfo.eqN + '/' + decInfo.eqD + ' = ' + decInfo.decStr)
+            : '소수로 딱 떨어지지 않아요'));
+
+          // 수직선 본선 (0 ~ 2)
+          svg.appendChild(svgEl('line', {
+            x1: nlX,
+            y1: nlY,
+            x2: nlX + nlW,
+            y2: nlY,
+            stroke: '#475569',
+            'stroke-width': 3,
+            'stroke-linecap': 'round'
+          }));
+
+          // 분모 등분 눈금 (simD <= 12일 때) 또는 0.1 눈금
+          const tickDenom = exact.simD <= 12 ? exact.simD : 10;
+          for (let t = 0; t <= 2 * tickDenom; t++) {
+            const tx = nlX + (nlW * t) / (2 * tickDenom);
+            const isInt = t % tickDenom === 0;
+            svg.appendChild(svgEl('line', {
+              x1: tx,
+              y1: nlY - (isInt ? 10 : 5),
+              x2: tx,
+              y2: nlY + (isInt ? 10 : 5),
+              stroke: isInt ? '#0F172A' : '#CBD5E1',
+              'stroke-width': isInt ? 2.5 : 1.5
+            }));
+            if (isInt) {
+              svg.appendChild(svgEl('text', {
+                x: tx,
+                y: nlY + 28,
+                'text-anchor': 'middle',
+                'font-size': 16,
+                'font-weight': '800',
+                fill: '#334155'
+              }, String(t / tickDenom)));
+            }
+          }
+
+          // 결과 분수 점 찍기 (0 ~ 2 범위 내 정수 비례 좌표)
+          const ptX = nlX + (nlW * Math.min(exact.simN, 2 * exact.simD)) / (2 * exact.simD);
+          svg.appendChild(svgEl('circle', {
+            cx: ptX,
+            cy: nlY,
+            r: 9,
+            fill: '#059669',
+            stroke: '#FFFFFF',
+            'stroke-width': 2.5
+          }));
+
+          const ptLabel = decInfo.convertible
+            ? (exact.simN + '/' + exact.simD + ' = ' + decInfo.decStr)
+            : (exact.simN + '/' + exact.simD);
+
+          svg.appendChild(svgEl('text', {
+            x: ptX,
+            y: nlY - 18,
+            'text-anchor': 'middle',
+            'font-size': 17,
+            'font-weight': '800',
+            fill: '#065F46',
+            style: 'font-variant-numeric: tabular-nums;'
+          }, ptLabel));
+        }
+
+        extra.appendChild(svg);
+      }
+    }
+
+    function renderDecimalStage(stage) {
+      const { a, b } = state.decProblem;
+      const maxVal = (a.milli <= 1000 && b.milli <= 1000) ? 1000 : 2000;
+      const minVal = (a.milli >= 1000 && b.milli >= 1000 && maxVal === 2000) ? 1000 : 0;
+      const span = maxVal - minVal;
+
+      const maxPlaces = Math.max(a.places, b.places);
+      const labelA = state.decShowPadded ? padDecimalStr(a, maxPlaces) : a.str;
+      const labelB = state.decShowPadded ? padDecimalStr(b, maxPlaces) : b.str;
+
+      const nlX = 75;
+      const nlW = 570;
+      const nlY = 126;
+
+      const svg = svgEl('svg', {
+        viewBox: '0 0 720 250',
+        role: 'img',
+        'aria-label': '소수 비교 수직선'
+      });
+
+      const xForMilli = m => nlX + (nlW * (m - minVal)) / span;
+
+      // 자릿수 맞추기 모드일 때 0.01 눈금선 표시
+      if (state.decShowPadded && span === 1000) {
+        for (let m = minVal; m <= maxVal; m += 10) {
+          const tx = xForMilli(m);
+          const isTenth = m % 100 === 0;
+          if (!isTenth) {
+            svg.appendChild(svgEl('line', {
+              x1: tx,
+              y1: nlY - 5,
+              x2: tx,
+              y2: nlY + 5,
+              stroke: '#CBD5E1',
+              'stroke-width': 1.2
+            }));
+          }
+        }
+      }
+
+      // 수직선 본선
+      svg.appendChild(svgEl('line', {
+        x1: nlX,
+        y1: nlY,
+        x2: nlX + nlW,
+        y2: nlY,
+        stroke: '#475569',
+        'stroke-width': 3,
+        'stroke-linecap': 'round'
+      }));
+
+      // 0.1 단위 눈금
+      const stepMilli = span === 1000 ? 100 : 200;
+      for (let m = minVal; m <= maxVal; m += stepMilli) {
+        const tx = xForMilli(m);
+        const isWhole = m % 1000 === 0;
+        svg.appendChild(svgEl('line', {
+          x1: tx,
+          y1: nlY - (isWhole ? 11 : 7),
+          x2: tx,
+          y2: nlY + (isWhole ? 11 : 7),
+          stroke: isWhole ? '#0F172A' : '#64748B',
+          'stroke-width': isWhole ? 2.5 : 1.8
+        }));
+        const tickTxt = isWhole
+          ? String(m / 1000)
+          : (Math.floor(m / 1000) + '.' + Math.floor((m % 1000) / 100));
+        svg.appendChild(svgEl('text', {
+          x: tx,
+          y: nlY + 28,
+          'text-anchor': 'middle',
+          'font-size': 15,
+          'font-weight': isWhole ? '800' : '700',
+          fill: isWhole ? '#0F172A' : '#64748B',
+          style: 'font-variant-numeric: tabular-nums;'
+        }, tickTxt));
+      }
+
+      const ax = xForMilli(a.milli);
+      const bx = xForMilli(b.milli);
+      const aWin = state.decStatus === 'correct' && a.milli > b.milli;
+      const bWin = state.decStatus === 'correct' && b.milli > a.milli;
+
+      // 점 A (위쪽에 라벨 배치해 겹침 방지)
+      const colorA = aWin ? '#059669' : '#0284C7';
+      svg.appendChild(svgEl('line', {
+        x1: ax,
+        y1: nlY - 34,
+        x2: ax,
+        y2: nlY,
+        stroke: colorA,
+        'stroke-width': 2.5
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: ax,
+        cy: nlY,
+        r: aWin ? 10 : 8,
+        fill: colorA,
+        stroke: '#FFFFFF',
+        'stroke-width': 2.5
+      }));
+      svg.appendChild(svgEl('text', {
+        x: ax,
+        y: nlY - 42,
+        'text-anchor': 'middle',
+        'font-size': 20,
+        'font-weight': '800',
+        fill: colorA,
+        style: 'font-variant-numeric: tabular-nums;'
+      }, labelA + (aWin ? ' ✓' : '')));
+
+      // 점 B (눈금 숫자 아래쪽 nlY + 64에 라벨 배치해 겹침 방지)
+      const colorB = bWin ? '#059669' : '#D97706';
+      svg.appendChild(svgEl('line', {
+        x1: bx,
+        y1: nlY,
+        x2: bx,
+        y2: nlY + 48,
+        stroke: colorB,
+        'stroke-width': 2.5
+      }));
+      svg.appendChild(svgEl('circle', {
+        cx: bx,
+        cy: nlY,
+        r: bWin ? 10 : 8,
+        fill: colorB,
+        stroke: '#FFFFFF',
+        'stroke-width': 2.5
+      }));
+      svg.appendChild(svgEl('text', {
+        x: bx,
+        y: nlY + 72,
+        'text-anchor': 'middle',
+        'font-size': 20,
+        'font-weight': '800',
+        fill: colorB,
+        style: 'font-variant-numeric: tabular-nums;'
+      }, labelB + (bWin ? ' ✓' : '')));
+
+      stage.appendChild(svg);
+    }
+
+    function renderControlPanel() {
+      const titleEl = document.getElementById('controlTitle');
+      const bodyEl = document.getElementById('controlBody');
+      bodyEl.innerHTML = '';
+
+      if (state.mode === 'decimal') {
+        renderDecimalControl(titleEl, bodyEl);
+        return;
+      }
+
+      const p = state.currentProblem;
+      const opWord = p.op === '+' ? '덧셈' : '뺄셈';
+
+      // 1단계: 문제 확인
+      if (state.step === 1) {
+        titleEl.textContent = '1단계: 문제를 살펴봅시다';
+        const box = document.createElement('div');
+        box.className = 'feedback-box info';
+        box.innerHTML =
+          '<p class="feedback-title">분모가 다른 두 분수의 ' + opWord + '</p>' +
+          '<p style="margin:0;">두 분수의 분모 <strong>' + p.d1 + '</strong>와 <strong>' + p.d2 + '</strong>가 서로 다릅니다. 막대 그림으로 조각의 크기를 먼저 살펴봅시다.</p>';
+        bodyEl.appendChild(box);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-primary';
+        btn.textContent = '막대 그림 보기 →';
+        btn.addEventListener('click', () => advanceToStep(2));
+        actions.appendChild(btn);
+        bodyEl.appendChild(actions);
+        return;
+      }
+
+      // 2단계: 막대 보기
+      if (state.step === 2) {
+        titleEl.textContent = '2단계: 조각의 크기가 같나요?';
+        const box = document.createElement('div');
+        box.className = 'feedback-box warn';
+        box.innerHTML =
+          '<p class="feedback-title">한 조각의 크기가 달라요!</p>' +
+          '<p style="margin:0;">위의 막대는 전체를 <strong>' + p.d1 + '조각</strong>, 아래 막대는 <strong>' + p.d2 + '조각</strong>으로 나누었어요. 조각 크기가 다르면 그대로 더하거나 뺄 수 없어요.</p>';
+        bodyEl.appendChild(box);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-primary';
+        btn.textContent = '두 분모의 배수 찾기 →';
+        btn.addEventListener('click', () => advanceToStep(3));
+        actions.appendChild(btn);
+        bodyEl.appendChild(actions);
+        return;
+      }
+
+      // 3단계: 배수 찾기 (새 단계)
+      if (state.step === 3) {
+        titleEl.textContent = '3단계: 두 분모의 배수 찾기';
+        const L = lcm(p.d1, p.d2);
+        const shown = state.multiplesEvents.slice(0, state.multiplesShownCount);
+        const list1 = shown.filter(e => e.from1).map(e => e.val);
+        const list2 = shown.filter(e => e.from2).map(e => e.val);
+
+        const listBox = document.createElement('div');
+        listBox.className = 'feedback-box info';
+        listBox.style.marginTop = '0';
+        listBox.innerHTML =
+          '<p style="margin:0 0 8px 0;"><strong style="color:#0369A1;">' + p.d1 + '의 배수:</strong> <span class="tabular-nums">' + (list1.length ? list1.join(', ') : '점 찍는 중...') + '</span></p>' +
+          '<p style="margin:0;"><strong style="color:#B45309;">' + p.d2 + '의 배수:</strong> <span class="tabular-nums">' + (list2.length ? list2.join(', ') : '점 찍는 중...') + '</span></p>';
+        bodyEl.appendChild(listBox);
+
+        if (!state.multiplesDone) {
+          const controlRow = document.createElement('div');
+          controlRow.className = 'action-row';
+          controlRow.style.marginTop = '16px';
+
+          const stepBtn = document.createElement('button');
+          stepBtn.type = 'button';
+          stepBtn.className = 'btn-secondary';
+          stepBtn.textContent = '다음 배수 찍기';
+          stepBtn.addEventListener('click', () => {
+            clearMultiplesTimer();
+            if (state.multiplesShownCount < state.multiplesEvents.length) {
+              state.multiplesShownCount++;
+              if (state.multiplesShownCount >= state.multiplesEvents.length) {
+                state.multiplesDone = true;
+              }
+              renderAll();
+            }
+          });
+
+          const finishBtn = document.createElement('button');
+          finishBtn.type = 'button';
+          finishBtn.className = 'btn-primary';
+          finishBtn.textContent = '겹치는 수까지 바로 보기';
+          finishBtn.addEventListener('click', () => {
+            clearMultiplesTimer();
+            state.multiplesShownCount = state.multiplesEvents.length;
+            state.multiplesDone = true;
+            renderAll();
+          });
+
+          controlRow.appendChild(stepBtn);
+          controlRow.appendChild(finishBtn);
+          bodyEl.appendChild(controlRow);
+        } else {
+          const ok = document.createElement('div');
+          ok.className = 'feedback-box success';
+          ok.innerHTML =
+            '<p class="feedback-title">✓ 처음으로 겹친 수: ' + L + ' (최소공배수)</p>' +
+            '<p style="margin:0 0 8px 0;">' + p.d1 + '의 <strong>배수</strong>와 ' + p.d2 + '의 <strong>배수</strong>를 차례로 찍다 보니 <strong>' + L + '</strong>에서 처음으로 겹쳤어요. 두 수의 공통된 배수를 <strong>공배수</strong>, 그중 가장 작은 수를 <strong>최소공배수</strong>라고 해요.</p>' +
+            '<p style="margin:0; font-weight:800;">이 수가 최소공배수이고, 두 막대를 ' + L + '조각으로 자르면 조각 크기가 같아져요!</p>';
+          bodyEl.appendChild(ok);
+
+          const actions = document.createElement('div');
+          actions.className = 'action-stack';
+
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-primary';
+          nextBtn.textContent = '다시 자르기 단계로 가기 →';
+          nextBtn.addEventListener('click', () => advanceToStep(4));
+
+          const replayMultiplesBtn = document.createElement('button');
+          replayMultiplesBtn.type = 'button';
+          replayMultiplesBtn.className = 'btn-secondary';
+          replayMultiplesBtn.textContent = '배수 점 다시 찍기';
+          replayMultiplesBtn.addEventListener('click', () => {
+            startMultiplesAnimation();
+          });
+
+          actions.appendChild(nextBtn);
+          actions.appendChild(replayMultiplesBtn);
+          bodyEl.appendChild(actions);
+        }
+        return;
+      }
+
+      // 4단계: 다시 자르기 (통분)
+      if (state.step === 4) {
+        titleEl.textContent = '4단계: 몇 조각으로 다시 자를까?';
+        const prompt = document.createElement('p');
+        prompt.style.margin = '0 0 12px 0';
+        prompt.innerHTML = '두 막대의 조각 크기가 똑같아지도록 전체 1을 <strong>공통분모</strong>로 다시 잘라 보세요.';
+        bodyEl.appendChild(prompt);
+
+        const grid = document.createElement('div');
+        grid.className = 'choice-grid';
+
+        state.cutCandidates.forEach(cand => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-choice tabular-nums';
+          btn.textContent = cand + '조각';
+
+          if (state.selectedCut === cand) {
+            const ok = cand % p.d1 === 0 && cand % p.d2 === 0;
+            btn.classList.add(ok ? 'selected-valid' : 'selected-invalid');
+          }
+
+          btn.addEventListener('click', () => {
+            state.selectedCut = cand;
+            if (cand % p.d1 === 0 && cand % p.d2 === 0) {
+              state.cutStatus = 'aligned';
+              state.commonDenom = cand;
+            } else {
+              state.cutStatus = 'misaligned';
+              state.commonDenom = null;
+            }
+            renderAll();
+          });
+          grid.appendChild(btn);
+        });
+        bodyEl.appendChild(grid);
+
+        if (state.cutStatus === 'misaligned') {
+          const err = document.createElement('div');
+          err.className = 'feedback-box error';
+          err.innerHTML =
+            '<p class="feedback-title">✕ 조각 경계가 어긋났어요!</p>' +
+            '<p style="margin:0;"><strong>' + state.selectedCut + '</strong>(은)는 ' + p.d1 + '과 ' + p.d2 + '의 <strong>공통분모</strong>가 아니어서 원래 선과 맞지 않아요. 다른 수를 골라 보세요.</p>';
+          bodyEl.appendChild(err);
+        } else if (state.cutStatus === 'aligned') {
+          const L = lcm(p.d1, p.d2);
+          const P = p.d1 * p.d2;
+          const ok = document.createElement('div');
+          ok.className = 'feedback-box success';
+          let explain = '';
+          if (state.commonDenom === L && L === P) {
+            explain = '<strong>' + state.commonDenom + '</strong>(은)는 두 분모의 <strong>최소공배수</strong>이자 두 분모의 곱이에요. <strong>통분</strong>에 성공했어요!';
+          } else if (state.commonDenom === L) {
+            explain = '<strong>' + state.commonDenom + '</strong>(은)는 ' + p.d1 + '과 ' + p.d2 + '의 <strong>최소공배수</strong>예요. 가장 작은 <strong>공통분모</strong>로 알맞게 <strong>통분</strong>했어요!';
+          } else {
+            explain = '<strong>' + state.commonDenom + '</strong>도 <strong>공통분모</strong>가 되어 <strong>통분</strong>할 수 있어요! (최소공배수인 ' + L + '을 쓰면 더 간단해요.)';
+          }
+          ok.innerHTML = '<p class="feedback-title">✓ 같은 크기 조각으로 통분 완료!</p><p style="margin:0;">' + explain + '</p>';
+          bodyEl.appendChild(ok);
+
+          const actions = document.createElement('div');
+          actions.className = 'action-stack';
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'btn-primary';
+          nextBtn.textContent = '통분한 분수 계산하기 →';
+          nextBtn.addEventListener('click', () => advanceToStep(5));
+          actions.appendChild(nextBtn);
+          bodyEl.appendChild(actions);
+        }
+        return;
+      }
+
+      // 5단계: 계산하기
+      if (state.step === 5) {
+        const cd = state.commonDenom;
+        const eq1 = p.n1 * (cd / p.d1);
+        const eq2 = p.n2 * (cd / p.d2);
+
+        titleEl.textContent = '5단계: 통분한 분수를 계산해요';
+
+        const guide = document.createElement('p');
+        guide.style.margin = '0 0 12px 0';
+        guide.innerHTML = p.op === '+'
+          ? '같은 크기 조각(1/' + cd + ')을 이어 붙인 결과 막대를 보고 분자와 분모를 써넣으세요.'
+          : '같은 크기 조각(1/' + cd + ')에서 덜어내고 남은 막대를 보고 분자와 분모를 써넣으세요.';
+        bodyEl.appendChild(guide);
+
+        // SVG 통분 식 + 입력 칸
+        const eqRow = document.createElement('div');
+        eqRow.className = 'fraction-input-row';
+        eqRow.appendChild(createFractionSVG(eq1, cd, { color: '#0284C7' }));
+        eqRow.appendChild(createSymbolSVG(p.op === '+' ? '+' : '−', { color: '#0F172A' }));
+        eqRow.appendChild(createFractionSVG(eq2, cd, { color: '#D97706' }));
+        eqRow.appendChild(createSymbolSVG('=', { color: '#0F172A' }));
+
+        const inputBox = document.createElement('div');
+        inputBox.className = 'fraction-input-box';
+
+        const numInput = document.createElement('input');
+        numInput.type = 'number';
+        numInput.inputMode = 'numeric';
+        numInput.min = '0';
+        numInput.max = '999';
+        numInput.placeholder = '분자';
+        numInput.className = 'frac-num-input';
+        numInput.setAttribute('aria-label', '정답의 분자');
+        numInput.value = state.userN;
+        numInput.addEventListener('input', e => { state.userN = e.target.value; });
+
+        const barLine = document.createElement('div');
+        barLine.className = 'frac-bar-line';
+
+        const denInput = document.createElement('input');
+        denInput.type = 'number';
+        denInput.inputMode = 'numeric';
+        denInput.min = '1';
+        denInput.max = '999';
+        denInput.placeholder = '분모';
+        denInput.className = 'frac-num-input';
+        denInput.setAttribute('aria-label', '정답의 분모');
+        denInput.value = state.userD;
+        denInput.addEventListener('input', e => { state.userD = e.target.value; });
+
+        const submitOnEnter = e => {
+          if (e.key === 'Enter') submitCalculation();
+        };
+        numInput.addEventListener('keydown', submitOnEnter);
+        denInput.addEventListener('keydown', submitOnEnter);
+
+        inputBox.appendChild(numInput);
+        inputBox.appendChild(barLine);
+        inputBox.appendChild(denInput);
+        eqRow.appendChild(inputBox);
+        bodyEl.appendChild(eqRow);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'btn-primary';
+        checkBtn.textContent = '정답 확인하기';
+        checkBtn.addEventListener('click', submitCalculation);
+        actions.appendChild(checkBtn);
+        bodyEl.appendChild(actions);
+
+        const hint = document.createElement('div');
+        hint.className = 'term-note';
+        hint.innerHTML = '분모는 한 조각의 크기(<strong>' + cd + '</strong>)를 뜻하므로 그대로 두고, <strong>분자끼리만</strong> ' + (p.op === '+' ? '더합니다.' : '뺍니다.');
+        bodyEl.appendChild(hint);
+        return;
+      }
+
+      // 6단계: 피드백 및 약분
+      if (state.step === 6) {
+        renderStep6(titleEl, bodyEl);
+      }
+    }
+
+    function submitCalculation() {
+      const nVal = parseInt(state.userN, 10);
+      const dVal = parseInt(state.userD, 10);
+
+      if (isNaN(nVal) || isNaN(dVal) || dVal <= 0 || nVal < 0) {
+        state.feedbackType = 'wrong';
+        state.lastSubmitted = null;
+        advanceToStep(6);
+        return;
+      }
+
+      const p = state.currentProblem;
+      const exact = computeExactAnswer(p);
+      state.lastSubmitted = { n: nVal, d: dVal };
+      state.reduceN = '';
+      state.reduceD = '';
+      state.reduceFeedback = '';
+
+      const isValueCorrect = nVal * exact.simD === exact.simN * dVal;
+      sendRecordToSheet(formatProblemString(p), nVal + '/' + dVal, isValueCorrect);
+
+      // 1) 정답과 크기가 같은지 먼저 정수 곱으로 확인 (nVal / dVal === simN / simD)
+      if (isValueCorrect) {
+        if (gcd(nVal, dVal) > 1) {
+          state.feedbackType = 'needReduce';
+        } else {
+          state.feedbackType = 'confirmIrreducible';
+        }
+        advanceToStep(6);
+        return;
+      }
+
+      // 2) "분모끼리, 분자끼리" 오개념인지 확인
+      const isAddMisconception =
+        p.op === '+' && (
+          (nVal === p.n1 + p.n2 && dVal === p.d1 + p.d2) ||
+          // 혹시 분모끼리 더한 것을 약분해서 쓴 경우 (예: 2/16 -> 1/8)
+          (nVal * (p.d1 + p.d2) === (p.n1 + p.n2) * dVal)
+        );
+
+      const isSubMisconception =
+        p.op === '-' && (
+          (nVal === Math.abs(p.n1 - p.n2) && dVal === Math.abs(p.d1 - p.d2) && dVal > 0) ||
+          (nVal === p.n1 + p.n2 && dVal === p.d1 + p.d2)
+        );
+
+      const f1 = { n: p.n1, d: p.d1 };
+      const f2 = { n: p.n2, d: p.d2 };
+      const largerOrig = compareFractions(f1, f2) >= 0 ? f1 : f2;
+      const smallerThanOriginal = p.op === '+' && compareFractions({ n: nVal, d: dVal }, largerOrig) < 0;
+
+      if (isAddMisconception || isSubMisconception || smallerThanOriginal) {
+        state.feedbackType = 'misconception';
+      } else {
+        state.feedbackType = 'wrong';
+      }
+      advanceToStep(6);
+    }
+
+    function renderStep6(titleEl, bodyEl) {
+      const p = state.currentProblem;
+      const exact = computeExactAnswer(p);
+      const sub = state.lastSubmitted;
+
+      // 입력값 오류
+      if (!sub) {
+        titleEl.textContent = '6단계: 입력을 확인해 주세요';
+        const err = document.createElement('div');
+        err.className = 'feedback-box warn';
+        err.innerHTML = '<p class="feedback-title">분자와 분모에 알맞은 수를 써넣으세요.</p><p style="margin:0;">분모는 1보다 크거나 같은 자연수여야 합니다.</p>';
+        bodyEl.appendChild(err);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-primary';
+        btn.style.marginTop = '16px';
+        btn.textContent = '← 다시 입력하기';
+        btn.addEventListener('click', () => goToStep(5));
+        bodyEl.appendChild(btn);
+        return;
+      }
+
+      // 오개념 반박 피드백 ("왜 이상할까?" 한 문장 질문)
+      if (state.feedbackType === 'misconception') {
+        titleEl.textContent = '6단계: 막대로 확인해 봅시다';
+
+        const box = document.createElement('div');
+        box.className = 'feedback-box error';
+
+        const f1 = { n: p.n1, d: p.d1 };
+        const f2 = { n: p.n2, d: p.d2 };
+        const largerOrig = compareFractions(f1, f2) >= 0 ? f1 : f2;
+        const isSmaller = p.op === '+' && compareFractions(sub, largerOrig) < 0;
+        const isLargerSub = p.op === '-' && compareFractions(sub, f1) > 0;
+
+        box.innerHTML =
+          '<p class="feedback-title">✕ 잠깐! 왼쪽 아래 비교 막대를 보세요</p>' +
+          (isSmaller
+            ? '<p style="margin:0 0 10px 0;"><strong>' + sub.n + '/' + sub.d + '</strong>(은)는 원래 분수 <strong>' + largerOrig.n + '/' + largerOrig.d + '</strong> 하나보다도 막대가 더 짧아요!</p>' +
+              '<p style="margin:0; font-weight:800;">왜 이상할까? 두 분수를 더했는데 왜 원래 분수 하나보다도 작아졌을까요?</p>'
+            : isLargerSub
+              ? '<p style="margin:0 0 10px 0;"><strong>' + sub.n + '/' + sub.d + '</strong>(은)는 빼기 전 원래 분수 <strong>' + p.n1 + '/' + p.d1 + '</strong>보다 오히려 더 커졌어요!</p>' +
+                '<p style="margin:0; font-weight:800;">왜 이상할까? 분수를 빼냈는데 왜 원래 분수보다 더 커졌을까요?</p>'
+              : '<p style="margin:0 0 10px 0;">분모끼리 더하거나 빼면 한 조각의 크기 자체가 바뀌어 버려요.</p>' +
+                '<p style="margin:0; font-weight:800;">왜 이상할까? 통분한 막대의 조각 개수와 분모가 왜 다른지 생각해 볼까요?</p>');
+        bodyEl.appendChild(box);
+
+        const tip = document.createElement('div');
+        tip.className = 'term-note';
+        tip.innerHTML = '공통분모 <strong>' + state.commonDenom + '</strong>(으)로 통분한 막대에서 색칠된 조각이 모두 몇 개인지 다시 세어 보세요.';
+        bodyEl.appendChild(tip);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-primary';
+        retryBtn.textContent = '← 다시 계산해 보기';
+        retryBtn.addEventListener('click', () => goToStep(5));
+        actions.appendChild(retryBtn);
+        bodyEl.appendChild(actions);
+        return;
+      }
+
+      // 일반 오답
+      if (state.feedbackType === 'wrong') {
+        titleEl.textContent = '6단계: 다시 확인해 보아요';
+        const box = document.createElement('div');
+        box.className = 'feedback-box warn';
+        box.innerHTML =
+          '<p class="feedback-title">▲ 조금 달라요! 다시 세어 볼까요?</p>' +
+          '<p style="margin:0;">입력한 <strong>' + sub.n + '/' + sub.d + '</strong> 막대와 5단계 결과 막대의 길이가 다릅니다. 공통분모 <strong>' + state.commonDenom + '</strong>조각 중 몇 조각이 남는지 확인해 보세요.</p>';
+        bodyEl.appendChild(box);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const retryBtn = document.createElement('button');
+        retryBtn.type = 'button';
+        retryBtn.className = 'btn-primary';
+        retryBtn.textContent = '← 다시 계산해 보기';
+        retryBtn.addEventListener('click', () => goToStep(5));
+        actions.appendChild(retryBtn);
+        bodyEl.appendChild(actions);
+        return;
+      }
+
+      // 정답이지만 약분이 필요한 경우
+      if (state.feedbackType === 'needReduce') {
+        titleEl.textContent = '6단계: 기약분수로 약분하기';
+
+        const ok = document.createElement('div');
+        ok.className = 'feedback-box success';
+        ok.innerHTML =
+          '<p class="feedback-title">✓ 정답이에요! 이제 약분해 볼까요?</p>' +
+          '<p style="margin:0;"><strong>' + sub.n + '/' + sub.d + '</strong>의 분자와 분모를 공약수로 나누어 더 이상 약분할 수 없는 <strong>기약분수</strong>로 나타내 보세요.</p>';
+        bodyEl.appendChild(ok);
+
+        const eqRow = document.createElement('div');
+        eqRow.className = 'fraction-input-row';
+        eqRow.appendChild(createFractionSVG(sub.n, sub.d, { color: '#059669' }));
+        eqRow.appendChild(createSymbolSVG('=', { color: '#0F172A' }));
+
+        const inputBox = document.createElement('div');
+        inputBox.className = 'fraction-input-box';
+
+        const rNum = document.createElement('input');
+        rNum.type = 'number';
+        rNum.inputMode = 'numeric';
+        rNum.min = '0';
+        rNum.placeholder = '분자';
+        rNum.className = 'frac-num-input';
+        rNum.setAttribute('aria-label', '기약분수의 분자');
+        rNum.value = state.reduceN;
+        rNum.addEventListener('input', e => { state.reduceN = e.target.value; });
+
+        const line = document.createElement('div');
+        line.className = 'frac-bar-line';
+
+        const rDen = document.createElement('input');
+        rDen.type = 'number';
+        rDen.inputMode = 'numeric';
+        rDen.min = '1';
+        rDen.placeholder = '분모';
+        rDen.className = 'frac-num-input';
+        rDen.setAttribute('aria-label', '기약분수의 분모');
+        rDen.value = state.reduceD;
+        rDen.addEventListener('input', e => { state.reduceD = e.target.value; });
+
+        const checkReduce = () => {
+          const rn = parseInt(state.reduceN, 10);
+          const rd = parseInt(state.reduceD, 10);
+          if (isNaN(rn) || isNaN(rd) || rd <= 0 || rn < 0) {
+            state.reduceFeedback = '분자와 분모에 자연수를 알맞게 입력해 주세요.';
+            renderAll();
+            return;
+          }
+          const isReducedRight = (rn * exact.simD === exact.simN * rd) && gcd(rn, rd) === 1;
+          sendRecordToSheet(formatProblemString(p) + ' (약분)', rn + '/' + rd, isReducedRight);
+          if (rn * exact.simD !== exact.simN * rd) {
+            state.reduceFeedback = '크기가 달라졌어요. 분자와 분모를 같은 공약수로 나누었는지 확인해 보세요.';
+            renderAll();
+            return;
+          }
+          if (gcd(rn, rd) > 1) {
+            state.reduceFeedback = '약분은 되었지만 공약수 ' + gcd(rn, rd) + '(으)로 한 번 더 나눌 수 있어요! 기약분수로 나타내 보세요.';
+            renderAll();
+            return;
+          }
+          state.reduceFeedback = '';
+          state.feedbackType = 'complete';
+          renderAll();
+        };
+
+        rNum.addEventListener('keydown', e => { if (e.key === 'Enter') checkReduce(); });
+        rDen.addEventListener('keydown', e => { if (e.key === 'Enter') checkReduce(); });
+
+        inputBox.appendChild(rNum);
+        inputBox.appendChild(line);
+        inputBox.appendChild(rDen);
+        eqRow.appendChild(inputBox);
+        bodyEl.appendChild(eqRow);
+
+        if (state.reduceFeedback) {
+          const fb = document.createElement('div');
+          fb.className = 'feedback-box warn';
+          fb.textContent = state.reduceFeedback;
+          bodyEl.appendChild(fb);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-success';
+        btn.textContent = '기약분수 확인하기';
+        btn.addEventListener('click', checkReduce);
+        actions.appendChild(btn);
+        bodyEl.appendChild(actions);
+        return;
+      }
+
+      // 이미 기약분수인 정답인 경우: 기약분수 여부 한 번 더 묻기
+      if (state.feedbackType === 'confirmIrreducible') {
+        titleEl.textContent = '6단계: 기약분수인지 확인해요';
+
+        const ok = document.createElement('div');
+        ok.className = 'feedback-box success';
+        ok.innerHTML =
+          '<p class="feedback-title">✓ 정답이에요!</p>' +
+          '<p style="margin:0;">구한 분수 <strong>' + sub.n + '/' + sub.d + '</strong>은(는) 더 이상 <strong>약분</strong>할 수 없는 <strong>기약분수</strong>일까요?</p>';
+        bodyEl.appendChild(ok);
+
+        const row = document.createElement('div');
+        row.className = 'action-row';
+        row.style.marginTop = '16px';
+
+        const yesBtn = document.createElement('button');
+        yesBtn.type = 'button';
+        yesBtn.className = 'btn-success';
+        yesBtn.textContent = '네, 기약분수예요!';
+        yesBtn.addEventListener('click', () => {
+          state.reduceFeedback = '';
+          state.feedbackType = 'complete';
+          renderAll();
+        });
+
+        const noBtn = document.createElement('button');
+        noBtn.type = 'button';
+        noBtn.className = 'btn-secondary';
+        noBtn.textContent = '더 약분할 수 있어요';
+        noBtn.addEventListener('click', () => {
+          state.reduceFeedback = sub.n + '과 ' + sub.d + '을 1 이외의 같은 수로 함께 나눌 수 있는지 생각해 보세요. 공약수가 1뿐이면 기약분수예요!';
+          renderAll();
+        });
+
+        row.appendChild(yesBtn);
+        row.appendChild(noBtn);
+        bodyEl.appendChild(row);
+
+        if (state.reduceFeedback) {
+          const fb = document.createElement('div');
+          fb.className = 'feedback-box info';
+          fb.textContent = state.reduceFeedback;
+          bodyEl.appendChild(fb);
+        }
+        return;
+      }
+
+      // 최종 완료 요약 (기약분수 + 진분수/가분수/대분수)
+      if (state.feedbackType === 'complete') {
+        titleEl.textContent = '6단계: 참 잘했어요!';
+        const cls = classifyFraction(exact.simN, exact.simD);
+        const opSign = p.op === '+' ? '+' : '−';
+
+        const doneBox = document.createElement('div');
+        doneBox.className = 'feedback-box success';
+        doneBox.innerHTML = '<p class="feedback-title">✓ 통분과 계산, 기약분수 확인까지 모두 마쳤어요!</p>';
+
+        const summaryRow = document.createElement('div');
+        summaryRow.className = 'fraction-input-row';
+        summaryRow.style.margin = '12px 0';
+        summaryRow.appendChild(createFractionSVG(p.n1, p.d1, { color: '#0284C7', scale: 0.9 }));
+        summaryRow.appendChild(createSymbolSVG(opSign, { color: '#0F172A', scale: 0.9 }));
+        summaryRow.appendChild(createFractionSVG(p.n2, p.d2, { color: '#D97706', scale: 0.9 }));
+        summaryRow.appendChild(createSymbolSVG('=', { color: '#0F172A', scale: 0.9 }));
+        summaryRow.appendChild(createFractionSVG(exact.simN, exact.simD, { color: '#065F46', scale: 0.95 }));
+
+        if (exact.simN > exact.simD && cls.remN > 0) {
+          summaryRow.appendChild(createSymbolSVG('=', { color: '#0F172A', scale: 0.9 }));
+          summaryRow.appendChild(createFractionSVG(cls.remN, cls.remD, {
+            whole: cls.whole,
+            color: '#0369A1',
+            scale: 0.95
+          }));
+        }
+        doneBox.appendChild(summaryRow);
+
+        const desc = document.createElement('p');
+        desc.style.margin = '8px 0 0 0';
+        if (exact.simN > exact.simD && cls.remN > 0) {
+          desc.innerHTML =
+            '기약분수 <strong>' + exact.simN + '/' + exact.simD + '</strong>은 분자가 분모보다 큰 <strong>가분수</strong>이므로, <strong>대분수</strong>로 나타내면 <strong>' + cls.whole + '과 ' + cls.remN + '/' + cls.remD + '</strong>이에요.';
+        } else if (exact.simN === exact.simD || cls.remN === 0) {
+          desc.innerHTML = '계산 결과는 <strong>' + cls.kind + '</strong>예요.';
+        } else {
+          desc.innerHTML =
+            '기약분수 <strong>' + exact.simN + '/' + exact.simD + '</strong>은 분자가 분모보다 작은 <strong>진분수</strong>예요.';
+        }
+        doneBox.appendChild(desc);
+        bodyEl.appendChild(doneBox);
+
+        // 소수 변환 안내 카드
+        const decInfo = fractionToExactDecimal(exact.simN, exact.simD);
+        const decBox = document.createElement('div');
+        decBox.className = 'feedback-box ' + (decInfo.convertible ? 'info' : 'warn');
+        if (decInfo.convertible) {
+          decBox.innerHTML = '<p class="feedback-title">소수로 나타내기</p>';
+          const decRow = document.createElement('div');
+          decRow.className = 'fraction-input-row';
+          decRow.style.margin = '8px 0';
+          decRow.appendChild(createFractionSVG(decInfo.simN, decInfo.simD, { color: '#0369A1', scale: 0.9 }));
+          decRow.appendChild(createSymbolSVG('=', { color: '#0F172A', scale: 0.9 }));
+          decRow.appendChild(createFractionSVG(decInfo.eqN, decInfo.eqD, { color: '#0369A1', scale: 0.9 }));
+          decRow.appendChild(createSymbolSVG('=', { color: '#0F172A', scale: 0.9 }));
+          const decSpan = document.createElement('span');
+          decSpan.className = 'tabular-nums';
+          decSpan.style.cssText = 'font-size: 28px; font-weight: 800; color: #065F46;';
+          decSpan.textContent = decInfo.decStr;
+          decRow.appendChild(decSpan);
+          decBox.appendChild(decRow);
+          const decDesc = document.createElement('p');
+          decDesc.style.margin = '4px 0 0 0';
+          decDesc.innerHTML = '분모를 <strong>' + decInfo.eqD + '</strong>(으)로 바꿀 수 있어 소수로 나타내면 <strong>' + decInfo.decStr + '</strong>이에요.';
+          decBox.appendChild(decDesc);
+        } else {
+          decBox.innerHTML =
+            '<p class="feedback-title">소수로 딱 떨어지지 않아요</p>' +
+            '<p style="margin:0;">기약분수의 분모 <strong>' + exact.simD + '</strong>(은)는 10, 100, 1000으로 바꿀 수 없어요.</p>';
+        }
+        bodyEl.appendChild(decBox);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const nextProblemActionBtn = document.createElement('button');
+        nextProblemActionBtn.type = 'button';
+        nextProblemActionBtn.className = 'btn-primary';
+        if (state.mode === 'list') {
+          const hasNext = state.currentIndex < state.problems.length - 1;
+          nextProblemActionBtn.textContent = hasNext ? '다음 문제 풀기 →' : '첫 번째 문제부터 다시 보기';
+          nextProblemActionBtn.addEventListener('click', () => {
+            state.currentIndex = hasNext ? state.currentIndex + 1 : 0;
+            loadProblem(state.problems[state.currentIndex]);
+          });
+        } else {
+          nextProblemActionBtn.textContent = '새 무작위 문제 풀기 →';
+          nextProblemActionBtn.addEventListener('click', () => {
+            loadProblem(generateRandomProblem());
+          });
+        }
+        actions.appendChild(nextProblemActionBtn);
+        bodyEl.appendChild(actions);
+      }
+    }
+
+    function renderDecimalControl(titleEl, bodyEl) {
+      const { a, b } = state.decProblem;
+      const maxPlaces = Math.max(a.places, b.places);
+      const padA = padDecimalStr(a, maxPlaces);
+      const padB = padDecimalStr(b, maxPlaces);
+      const labelA = state.decShowPadded ? padA : a.str;
+      const labelB = state.decShowPadded ? padB : b.str;
+
+      titleEl.textContent = '어느 소수가 더 클까요?';
+
+      const prompt = document.createElement('p');
+      prompt.style.margin = '0 0 12px 0';
+      prompt.innerHTML = '수직선에서 두 소수의 위치를 살펴보고, <strong>더 큰 수</strong>를 눌러 보세요.';
+      bodyEl.appendChild(prompt);
+
+      const grid = document.createElement('div');
+      grid.className = 'choice-grid';
+
+      const submitChoice = side => {
+        const picked = side === 'a' ? a : b;
+        const other = side === 'a' ? b : a;
+        const isCorrect = picked.milli > other.milli;
+        state.decPickedSide = side;
+
+        sendRecordToSheet(a.str + ' vs ' + b.str, picked.str, isCorrect);
+
+        if (isCorrect) {
+          state.decStatus = 'correct';
+        } else {
+          state.decStatus = 'wrong';
+          state.decShowPadded = true;
+        }
+        renderAll();
+      };
+
+      const btnA = document.createElement('button');
+      btnA.type = 'button';
+      btnA.className = 'btn-choice tabular-nums';
+      btnA.textContent = labelA;
+      if (state.decPickedSide === 'a') {
+        btnA.classList.add(state.decStatus === 'correct' ? 'selected-valid' : 'selected-invalid');
+      }
+      btnA.addEventListener('click', () => submitChoice('a'));
+
+      const btnB = document.createElement('button');
+      btnB.type = 'button';
+      btnB.className = 'btn-choice tabular-nums';
+      btnB.textContent = labelB;
+      if (state.decPickedSide === 'b') {
+        btnB.classList.add(state.decStatus === 'correct' ? 'selected-valid' : 'selected-invalid');
+      }
+      btnB.addEventListener('click', () => submitChoice('b'));
+
+      grid.appendChild(btnA);
+      grid.appendChild(btnB);
+      bodyEl.appendChild(grid);
+
+      if (state.decStatus === 'wrong') {
+        const err = document.createElement('div');
+        err.className = 'feedback-box error';
+        err.innerHTML =
+          '<p class="feedback-title">✕ 자릿수를 맞추어 다시 비교해 볼까요?</p>' +
+          '<p style="margin:0;">소수점 아래 자릿수를 ' + maxPlaces + '자리로 맞추면 <strong>' + padA + '</strong>와 <strong>' + padB + '</strong>예요. 수직선에서 더 오른쪽에 있는 큰 소수를 다시 골라 보세요!</p>';
+        bodyEl.appendChild(err);
+      } else if (state.decStatus === 'correct') {
+        const larger = a.milli > b.milli ? padA : padB;
+        const smaller = a.milli > b.milli ? padB : padA;
+        const ok = document.createElement('div');
+        ok.className = 'feedback-box success';
+        ok.innerHTML =
+          '<p class="feedback-title">✓ 맞았어요! (' + larger + ' &gt; ' + smaller + ')</p>' +
+          '<p style="margin:0;">자릿수를 맞춰 보면 <strong>' + larger + '</strong>가 수직선에서 더 오른쪽에 있으므로 더 큰 소수예요.</p>';
+        bodyEl.appendChild(ok);
+
+        const actions = document.createElement('div');
+        actions.className = 'action-stack';
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'btn-primary';
+        nextBtn.textContent = '다음 소수 문제 풀기 →';
+        nextBtn.addEventListener('click', () => {
+          if (state.decPresetIndex >= 0 && state.decPresetIndex < DECIMAL_PRESETS.length - 1) {
+            state.decPresetIndex++;
+            loadDecimalPair(DECIMAL_PRESETS[state.decPresetIndex]);
+          } else {
+            state.decPresetIndex = -1;
+            const pair = generateRandomDecimalPair();
+            clearMultiplesTimer();
+            state.decProblem = pair;
+            state.decStatus = 'idle';
+            state.decPickedSide = null;
+            state.decShowPadded = false;
+            renderAll();
+          }
+        });
+        actions.appendChild(nextBtn);
+        bodyEl.appendChild(actions);
+      }
+    }
+
+    function renderAll() {
+      renderToolbar();
+      renderStepper();
+      renderProblemBanner();
+      renderBarsStage();
+      renderControlPanel();
+    }
+
+    /* =========================================================================
+       5. 교사용 설정 모달 및 이벤트 연결
+       ========================================================================= */
+    function parseTeacherProblems(text) {
+      const lines = text.split('\n').map(s => s.trim()).filter(Boolean);
+      const parsed = [];
+      for (const line of lines) {
+        const normalized = line.replace(/−/g, '-');
+        const m = normalized.match(/^(\d+)\s*\/\s*(\d+)\s*([+-])\s*(\d+)\s*\/\s*(\d+)$/);
+        if (!m) {
+          return { error: '형식이 올바르지 않은 줄이 있습니다: "' + line + '" (예: 1/2 + 1/3)' };
+        }
+        const n1 = parseInt(m[1], 10);
+        const d1 = parseInt(m[2], 10);
+        const op = m[3];
+        const n2 = parseInt(m[4], 10);
+        const d2 = parseInt(m[5], 10);
+
+        if (d1 < 2 || d1 > 12 || d2 < 2 || d2 > 12) {
+          return { error: '분모는 2에서 12 사이여야 합니다: "' + line + '"' };
+        }
+        if (d1 === d2) {
+          return { error: '통분 학습을 위해 두 분모가 서로 달라야 합니다: "' + line + '"' };
+        }
+        if (n1 <= 0 || n2 <= 0) {
+          return { error: '분자는 1 이상이어야 합니다: "' + line + '"' };
+        }
+        if (op === '-' && compareFractions({ n: n1, d: d1 }, { n: n2, d: d2 }) < 0) {
+          return { error: '뺄셈 결과가 음수가 됩니다: "' + line + '"' };
+        }
+        parsed.push({ n1, d1, op, n2, d2 });
+      }
+      if (parsed.length === 0) {
+        return { error: '최소 1개 이상의 문제를 입력해 주세요.' };
+      }
+      return { problems: parsed };
+    }
+
+    function openTeacherModal() {
+      document.getElementById('cfgMinDenom').value = state.minDenom;
+      document.getElementById('cfgMaxDenom').value = state.maxDenom;
+      document.getElementById('cfgProblemText').value = state.problems
+        .map(p => p.n1 + '/' + p.d1 + ' ' + p.op + ' ' + p.n2 + '/' + p.d2)
+        .join('\n');
+      document.getElementById('cfgGasUrl').value = state.gasWebAppUrl || '';
+      document.getElementById('teacherModalError').classList.add('hidden');
+      document.getElementById('teacherModal').classList.add('open');
+    }
+
+    function closeTeacherModal() {
+      document.getElementById('teacherModal').classList.remove('open');
+    }
+
+    function initEvents() {
+      document.getElementById('modeListBtn').addEventListener('click', () => {
+        if (state.mode === 'list') return;
+        state.mode = 'list';
+        state.currentIndex = 0;
+        loadProblem(state.problems[0]);
+      });
+
+      document.getElementById('modeRandomBtn').addEventListener('click', () => {
+        if (state.mode === 'random') return;
+        state.mode = 'random';
+        loadProblem(generateRandomProblem());
+      });
+
+      document.getElementById('modeDecimalBtn').addEventListener('click', () => {
+        if (state.mode === 'decimal') return;
+        clearMultiplesTimer();
+        state.mode = 'decimal';
+        state.decPresetIndex = 0;
+        loadDecimalPair(DECIMAL_PRESETS[0]);
+      });
+
+      document.getElementById('newRandomBtn').addEventListener('click', () => {
+        loadProblem(generateRandomProblem());
+      });
+
+      document.getElementById('newDecimalBtn').addEventListener('click', () => {
+        state.decPresetIndex = -1;
+        clearMultiplesTimer();
+        state.decProblem = generateRandomDecimalPair();
+        state.decStatus = 'idle';
+        state.decPickedSide = null;
+        state.decShowPadded = false;
+        renderAll();
+      });
+
+      document.getElementById('prevProblemBtn').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          loadProblem(state.problems[state.currentIndex]);
+        }
+      });
+
+      document.getElementById('nextProblemBtn').addEventListener('click', () => {
+        if (state.currentIndex < state.problems.length - 1) {
+          state.currentIndex++;
+          loadProblem(state.problems[state.currentIndex]);
+        }
+      });
+
+      for (let s = 1; s <= 6; s++) {
+        document.getElementById('stepTab' + s).addEventListener('click', () => goToStep(s));
+      }
+
+      document.getElementById('replayAnimBtn').addEventListener('click', () => {
+        state.animTick++;
+        renderBarsStage();
+      });
+
+      document.getElementById('openTeacherModalBtn').addEventListener('click', openTeacherModal);
+      document.getElementById('closeTeacherModalBtn').addEventListener('click', closeTeacherModal);
+
+      document.getElementById('resetTeacherConfigBtn').addEventListener('click', () => {
+        document.getElementById('cfgMinDenom').value = 2;
+        document.getElementById('cfgMaxDenom').value = 12;
+        document.getElementById('cfgProblemText').value = DEFAULT_PROBLEMS
+          .map(p => p.n1 + '/' + p.d1 + ' ' + p.op + ' ' + p.n2 + '/' + p.d2)
+          .join('\n');
+        document.getElementById('cfgGasUrl').value = '';
+        document.getElementById('teacherModalError').classList.add('hidden');
+      });
+
+      document.getElementById('saveTeacherConfigBtn').addEventListener('click', () => {
+        const minD = parseInt(document.getElementById('cfgMinDenom').value, 10);
+        const maxD = parseInt(document.getElementById('cfgMaxDenom').value, 10);
+        const gasUrl = document.getElementById('cfgGasUrl').value.trim();
+        const errBox = document.getElementById('teacherModalError');
+
+        if (isNaN(minD) || isNaN(maxD) || minD < 2 || maxD > 12 || minD >= maxD) {
+          errBox.textContent = '분모 범위는 2~12 사이에서 최소값이 최대값보다 작도록 설정해 주세요.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (gasUrl && !/^https?:\/\/.+/.test(gasUrl)) {
+          errBox.textContent = 'Apps Script 웹앱 주소는 https:// 로 시작하는 올바른 주소를 입력해 주세요.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        const res = parseTeacherProblems(document.getElementById('cfgProblemText').value);
+        if (res.error) {
+          errBox.textContent = res.error;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        state.minDenom = minD;
+        state.maxDenom = maxD;
+        state.problems = res.problems;
+        state.gasWebAppUrl = gasUrl;
+        state.currentIndex = 0;
+        closeTeacherModal();
+
+        if (state.mode === 'list') {
+          loadProblem(state.problems[0]);
+        } else if (state.mode === 'random') {
+          loadProblem(generateRandomProblem());
+        } else {
+          renderAll();
+        }
+      });
+    }
+
+    initEvents();
+    loadProblem(state.problems[0]);
+  </script>
+</body>
+</html>
